@@ -132,6 +132,70 @@ DEFAULT_SCENARIOS: tuple[ScenarioSpec, ...] = (
     ),
 )
 
+DAY3_MONITORING_SCENARIOS: tuple[ScenarioSpec, ...] = (
+    ScenarioSpec(
+        name="monitoring_stable",
+        relative_path="current/loan_monitoring_stable.csv",
+        row_count=2000,
+        seed=201,
+        id_prefix="MSTA",
+        description="Day 3 stable model performance batch from baseline population.",
+        intentional_changes=[
+            "Independent random stream from baseline population and outcome process."
+        ],
+        start_timestamp=datetime(2026, 3, 8, 0, 0, tzinfo=UTC),
+    ),
+    ScenarioSpec(
+        name="monitoring_performance_degradation",
+        relative_path="current/loan_monitoring_performance_degradation.csv",
+        row_count=2000,
+        seed=202,
+        id_prefix="PDEG",
+        description="Performance degradation with minimal input-feature drift.",
+        intentional_changes=[
+            "Features sampled from baseline distribution (minimal covariate drift).",
+            "Actual outcomes shifted by +1.65 latent logit + outcome flips to degrade metrics.",
+        ],
+        start_timestamp=datetime(2026, 3, 15, 0, 0, tzinfo=UTC),
+    ),
+    ScenarioSpec(
+        name="monitoring_high_confidence_failures",
+        relative_path="current/loan_monitoring_high_confidence_failures.csv",
+        row_count=2000,
+        seed=203,
+        id_prefix="HCFL",
+        description="Batch with elevated confirmed high-confidence incorrect predictions.",
+        intentional_changes=[
+            "Injected ~120 high-confidence (>= 0.92) incorrect predictions (FP and FN)."
+        ],
+        start_timestamp=datetime(2026, 3, 22, 0, 0, tzinfo=UTC),
+    ),
+    ScenarioSpec(
+        name="monitoring_miscalibration",
+        relative_path="current/loan_monitoring_miscalibration.csv",
+        row_count=2000,
+        seed=204,
+        id_prefix="MCAL",
+        description="Batch with severe probability miscalibration (overconfident predictions).",
+        intentional_changes=[
+            "Applied temperature sharpening (T=0.25) to probabilities with unchanged outcomes."
+        ],
+        start_timestamp=datetime(2026, 3, 29, 0, 0, tzinfo=UTC),
+    ),
+    ScenarioSpec(
+        name="monitoring_partial_labels",
+        relative_path="current/loan_monitoring_partial_labels.csv",
+        row_count=2000,
+        seed=205,
+        id_prefix="PART",
+        description="Batch with partial ground-truth label availability (35% labeled).",
+        intentional_changes=[
+            "Masked 65% of actual ground-truth labels as NaN to simulate delayed/partial feedback."
+        ],
+        start_timestamp=datetime(2026, 4, 5, 0, 0, tzinfo=UTC),
+    ),
+)
+
 
 def get_loan_default_contract(
     monitoring_mode: MonitoringMode = MonitoringMode.FULL,
@@ -309,11 +373,71 @@ def _inject_quality_failures(df: pd.DataFrame, seed: int) -> pd.DataFrame:
     return corrupted
 
 
-def generate_all_scenarios(output_dir: str | Path) -> dict[str, Any]:
-    """Generate all six synthetic loan monitoring CSVs and a scenario manifest.
+def _apply_day3_monitoring_distortions(
+    df: pd.DataFrame,
+    spec: ScenarioSpec,
+) -> pd.DataFrame:
+    """Apply controlled Day 3 outcome, confidence, calibration, or label-coverage changes."""
+    rng = np.random.default_rng(spec.seed + 20_000)
+    out = df.copy()
+    n = len(out)
+
+    if spec.name == "monitoring_stable":
+        return out
+
+    if spec.name == "monitoring_performance_degradation":
+        # Shift latent outcome risk without shifting input features
+        probs = np.clip(out["probability"].to_numpy(dtype=float), 1e-4, 1.0 - 1e-4)
+        shifted_logit = np.log(probs / (1.0 - probs)) + 1.65 + rng.normal(0.0, 0.45, size=n)
+        out["actual"] = rng.binomial(n=1, p=_sigmoid(shifted_logit), size=n).astype(float)
+        # Flip an additional 12% of outcomes to degrade ranking & classification metrics
+        flip_idx = rng.choice(n, size=int(0.12 * n), replace=False)
+        out.loc[flip_idx, "actual"] = 1.0 - out.loc[flip_idx, "actual"]
+        return out
+
+    if spec.name == "monitoring_high_confidence_failures":
+        # Inject 60 high-confidence false positives and 60 high-confidence false negatives
+        fp_idx = rng.choice(n, size=60, replace=False)
+        remaining = np.setdiff1d(np.arange(n), fp_idx)
+        fn_idx = rng.choice(remaining, size=60, replace=False)
+
+        out.loc[fp_idx, "probability"] = np.round(rng.uniform(0.92, 0.99, size=60), 6)
+        out.loc[fp_idx, "prediction"] = 1
+        out.loc[fp_idx, "actual"] = 0.0
+
+        out.loc[fn_idx, "probability"] = np.round(rng.uniform(0.01, 0.08, size=60), 6)
+        out.loc[fn_idx, "prediction"] = 0
+        out.loc[fn_idx, "actual"] = 1.0
+        return out
+
+    if spec.name == "monitoring_miscalibration":
+        # Overconfident temperature sharpening (T = 0.25) on probabilities
+        probs = np.clip(out["probability"].to_numpy(dtype=float), 1e-4, 1.0 - 1e-4)
+        logits = np.log(probs / (1.0 - probs))
+        distorted = np.round(_sigmoid(logits / 0.25), 6)
+        out["probability"] = distorted
+        out["prediction"] = (distorted >= SYNTHETIC_DECISION_THRESHOLD).astype(int)
+        return out
+
+    if spec.name == "monitoring_partial_labels":
+        mask_idx = rng.choice(n, size=int(0.65 * n), replace=False)
+        out.loc[mask_idx, "actual"] = np.nan
+        return out
+
+    return out
+
+
+def generate_all_scenarios(
+    output_dir: str | Path,
+    *,
+    include_monitoring_scenarios: bool = False,
+) -> dict[str, Any]:
+    """Generate synthetic loan monitoring CSVs and a scenario manifest.
 
     Args:
         output_dir: Base data directory (typically ``data/``).
+        include_monitoring_scenarios: When True, also generates the five Day 3
+            model monitoring scenarios alongside the six Day 1 scenarios.
 
     Returns:
         Manifest dictionary documenting all generated scenarios, seeds, row
@@ -321,16 +445,14 @@ def generate_all_scenarios(output_dir: str | Path) -> dict[str, Any]:
     """
     base_dir = Path(output_dir)
     scenarios_manifest: list[dict[str, Any]] = []
+    specs = (
+        (*DEFAULT_SCENARIOS, *DAY3_MONITORING_SCENARIOS)
+        if include_monitoring_scenarios
+        else DEFAULT_SCENARIOS
+    )
 
-    for spec in DEFAULT_SCENARIOS:
-        if spec.name in (
-            "reference",
-            "current_stable",
-            "current_quality_failure",
-            "current_unlabeled",
-        ):
-            df = _sample_population(spec)
-        elif spec.name == "current_numerical_drift":
+    for spec in specs:
+        if spec.name == "current_numerical_drift":
             df = _sample_population(
                 spec,
                 income_scale=0.72,
@@ -342,13 +464,15 @@ def generate_all_scenarios(output_dir: str | Path) -> dict[str, Any]:
                 employment_probs=(0.30, 0.15, 0.33, 0.22),
                 purpose_probs=(0.20, 0.12, 0.13, 0.25, 0.30),
             )
-        else:  # pragma: no cover
-            raise ValueError(f"Unknown scenario: {spec.name}")
+        else:
+            df = _sample_population(spec)
 
         if spec.name == "current_quality_failure":
             df = _inject_quality_failures(df, seed=spec.seed)
         elif spec.name == "current_unlabeled":
             df["actual"] = np.nan
+        elif spec.name.startswith("monitoring_"):
+            df = _apply_day3_monitoring_distortions(df, spec)
 
         target_path = base_dir / spec.relative_path
         target_path.parent.mkdir(parents=True, exist_ok=True)

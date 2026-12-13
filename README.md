@@ -8,31 +8,29 @@ Machine learning models in production silently degrade due to upstream data qual
 
 ## Current Implementation Status
 
-**Day 1 & Day 2 Complete (Foundation, Ingestion, Data Quality & Statistical Data Drift Engine):**
+**Days 1–3 Complete (Foundation, Ingestion, Data Quality, Statistical Drift & Model Monitoring):**
 - Model-agnostic `DataContract` supporting `features_only`, `features_and_predictions`, and `full` monitoring modes.
 - Safe CSV ingestion (`backend/app/services/ingestion.py`) with file/row/resource limits, duplicate-header detection, and structured exceptions.
 - `DataQualityEngine` (`backend/engines/data_quality.py`) producing JSON-serializable `DataQualityReport`s separating blocking errors from non-blocking warnings.
-- Statistical Data Drift Engine (`backend/engines/drift/`) supporting:
-  - Numerical drift: two-sample KS test, reference-binned PSI, Wasserstein-1 distance (raw & scale-normalized), and base-2 Jensen-Shannon distance.
-  - Categorical drift: union-aligned PSI, base-2 Jensen-Shannon distance, unseen/rare category tracking, and Cochran-checked Chi-square test.
-  - Benjamini-Hochberg FDR multiple-testing correction and feature/dataset-level decision policies.
-  - CLI runner (`scripts/run_drift_analysis.py`) with terminal summary and strict JSON report export.
-- Deterministic synthetic loan-default demo generator (`ml/drift_simulator.py`, `scripts/generate_demo_data.py`) producing 6 reproducible scenarios and `data/scenario_manifest.json`.
+- Statistical Data Drift Engine (`backend/engines/drift/`) with KS, PSI, Wasserstein, JS distance, assumption-checked Chi-square, Benjamini-Hochberg FDR correction, and CLI runner (`scripts/run_drift_analysis.py`).
+- Model Performance, Calibration & Silent Failure Engine (`backend/engines/monitoring/`) with prediction/probability/confidence drift, confusion matrices, 11 classification/ranking metrics, equal-width calibration (ECE, MCE), high-confidence failure detection, performance comparison, and CLI runner (`scripts/run_model_monitoring.py`).
+- Deterministic synthetic loan-default demo generator (`ml/drift_simulator.py`, `scripts/generate_demo_data.py`) producing 11 reproducible scenarios (6 Day 1 + 5 Day 3) and `data/scenario_manifest.json`.
 
-## Scope & Non-Goals (Through Day 2)
+## Scope & Non-Goals (Through Day 3)
 
-- **In scope (Days 1–2):** Project scaffolding, Python 3.12 packaging, data contract, CSV ingestion, data quality engine, statistical feature drift engine, CLI drift runner, synthetic demo datasets, unit/integration tests, and statistical documentation.
-- **Not yet implemented (Future Days):** Prediction/confidence drift, high-confidence error detection, slice-based debugging, DuckDB/historical storage, FastAPI endpoints, alerting, and Next.js frontend.
+- **In scope (Days 1–3):** Project scaffolding, Python 3.12 packaging, data contract, CSV ingestion, data quality engine, statistical feature drift engine, model performance/calibration/silent-failure monitoring, CLI runners, synthetic demo datasets, unit/integration tests, and statistical documentation.
+- **Not yet implemented (Future Days):** Slice-based error debugging, alert orchestration, DuckDB/historical storage, FastAPI endpoints, and Next.js frontend.
 
 ## Planned Architecture
 
-See [docs/architecture.md](docs/architecture.md) for the layer separation, [docs/data_contract.md](docs/data_contract.md) for the monitoring data contract, and [docs/statistical_methods.md](docs/statistical_methods.md) for statistical drift definitions and decision policies.
+See [docs/architecture.md](docs/architecture.md), [docs/data_contract.md](docs/data_contract.md), [docs/statistical_methods.md](docs/statistical_methods.md), and [docs/model_monitoring.md](docs/model_monitoring.md).
 
 ## Development Roadmap
 
 - **Day 1 (Done):** Project foundation, data contract, CSV ingestion, data quality engine, reproducible synthetic demo data.
 - **Day 2 (Done):** Statistical numerical & categorical data drift engine, Benjamini-Hochberg FDR correction, and CLI drift runner.
-- **Upcoming:** Prediction/confidence drift, slice-based error debugging, historical run persistence (DuckDB), FastAPI backend, configurable alerts, and Next.js frontend.
+- **Day 3 (Done):** Model performance, calibration, output drift, silent failure detection, and monitoring CLI runner.
+- **Upcoming:** Slice-based error debugging, alert orchestration, historical run persistence (DuckDB), FastAPI backend, and Next.js frontend.
 
 ## Local Installation
 
@@ -88,6 +86,13 @@ python -m ruff format --check .
 ```
 
 ## Synthetic Dataset Disclaimer
+
+Day 3 monitoring uses the supplied predicted class to compute confidence and
+includes observations exactly at the configured high-confidence threshold.
+Confirmed failure rates require labels; missing labels yield unavailable rates.
+Exported failure row positions refer to input DataFrame positions, and report
+fields identify any truncated record list. See [model monitoring](docs/model_monitoring.md)
+for metric availability, calibration warnings, and partial-label limitations.
 
 Day 2 statistical drift status describes input distributions, not overall
 monitoring health. The CLI reports blocking data quality errors separately and

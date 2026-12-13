@@ -14,7 +14,7 @@ def main() -> None:
     """Generate all Day 1 synthetic loan default datasets under ``data/``."""
     project_root = Path(__file__).resolve().parent.parent
     data_dir = project_root / "data"
-    manifest = generate_all_scenarios(data_dir)
+    manifest = generate_all_scenarios(data_dir, include_monitoring_scenarios=True)
     logger.info(
         "Demo dataset generation complete",
         extra={
