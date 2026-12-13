@@ -1,0 +1,44 @@
+# DriftLens Architecture
+
+This document describes the planned modular architecture of **DriftLens — ML Observability & Model Drift Debugger** and clearly separates what is implemented in Day 1 from future milestones.
+
+## 1. Separation of Concerns
+
+DriftLens is structured into five decoupled layers:
+
+1. **Data Ingestion & Contracts (`backend/app/schemas/`, `backend/app/services/ingestion.py`, `backend/app/core/`)**
+   - *Implemented in Day 1.*
+   - Enforces the model-agnostic `DataContract`, validates CSV files safely (size/row limits, duplicate headers, malformed rows, empty files), and raises structured exceptions without mutating source files.
+   - A CSV preflight checks file size, record count, column count, field length,
+     cell count, and estimated DataFrame memory before pandas parsing. Complete
+     DataFrames are still materialized; this is not streaming ingestion or a
+     hard peak-memory guarantee.
+2. **Statistical & Quality Engines (`backend/engines/`)**
+   - *Day 1:* `data_quality.py` implements schema compatibility, type/bounds checks, missingness, duplicate IDs, label validation, and JSON-serializable `DataQualityReport` generation.
+   - *Future Milestones:* Numerical drift tests (KS, PSI, Wasserstein), categorical drift tests (Chi-square, JSD), prediction/confidence drift, high-confidence error detection, and slice-based debugging.
+3. **Persistence & Storage (`backend/storage/`)**
+   - *Planned for future milestones.*
+   - Will persist historical monitoring runs, snapshots, and diagnostic reports (e.g., DuckDB / artifact store).
+4. **API Layer (`backend/app/`)**
+   - *Planned for future milestones.*
+   - Will expose FastAPI endpoints for dataset upload, monitoring run execution, report retrieval, and alert configuration.
+5. **Visualization & Frontend (Next.js)**
+   - *Planned for future milestones.*
+   - Will provide an interactive dashboard for drift inspection, slice debugging, and alert triage.
+
+## 2. Day 1 Data Flow
+
+```text
+CSV Files (reference / current)
+        │
+        ▼
+[ingestion.py] ──(validates file, headers, limits, required cols)──▶ DataFrame
+        │
+        ▼
+[DataQualityEngine] ──(evaluates against DataContract & reference)──▶ DataQualityReport (JSON)
+```
+
+## 3. Synthetic Simulation Layer (`ml/`)
+
+- `ml/drift_simulator.py` and `scripts/generate_demo_data.py` provide deterministic, reproducible synthetic loan-default datasets for testing and demonstration.
+- This layer is strictly isolated from `backend/` monitoring logic so that the observability engine remains completely model-agnostic.
