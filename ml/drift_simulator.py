@@ -196,6 +196,57 @@ DAY3_MONITORING_SCENARIOS: tuple[ScenarioSpec, ...] = (
     ),
 )
 
+DAY4_SLICE_SCENARIOS: tuple[ScenarioSpec, ...] = (
+    ScenarioSpec(
+        name="slice_hidden_failure",
+        relative_path="current/loan_slice_hidden_failure.csv",
+        row_count=2000,
+        seed=301,
+        id_prefix="HSLF",
+        description="Hidden failure inside loan_purpose=='small_business'.",
+        intentional_changes=[
+            "Flipped 75% of outcomes in loan_purpose=='small_business' (~10% of batch)."
+        ],
+        start_timestamp=datetime(2026, 4, 12, 0, 0, tzinfo=UTC),
+    ),
+    ScenarioSpec(
+        name="slice_composition_shift",
+        relative_path="current/loan_slice_composition_shift.csv",
+        row_count=2000,
+        seed=302,
+        id_prefix="COMP",
+        description="Population composition shift toward self_employed without degradation.",
+        intentional_changes=[
+            "Increased self_employed prevalence from 14% to 45% with unchanged outcome rule."
+        ],
+        start_timestamp=datetime(2026, 4, 19, 0, 0, tzinfo=UTC),
+    ),
+    ScenarioSpec(
+        name="slice_insufficient_support",
+        relative_path="current/loan_slice_insufficient_support.csv",
+        row_count=2000,
+        seed=303,
+        id_prefix="INSF",
+        description="Small segment (25 rows < min_slice_records=50) with high apparent error rate.",
+        intentional_changes=[
+            "Assigned 25 rows to loan_purpose=='micro_grant' with 88% error rate."
+        ],
+        start_timestamp=datetime(2026, 4, 26, 0, 0, tzinfo=UTC),
+    ),
+    ScenarioSpec(
+        name="slice_label_coverage_bias",
+        relative_path="current/loan_slice_label_coverage_bias.csv",
+        row_count=2000,
+        seed=304,
+        id_prefix="BIAS",
+        description="Uneven ground-truth label availability across employment_type slices.",
+        intentional_changes=[
+            "Retained ~95% labels for full_time and ~15% for contract/self_employed."
+        ],
+        start_timestamp=datetime(2026, 5, 3, 0, 0, tzinfo=UTC),
+    ),
+)
+
 
 def get_loan_default_contract(
     monitoring_mode: MonitoringMode = MonitoringMode.FULL,
@@ -427,17 +478,54 @@ def _apply_day3_monitoring_distortions(
     return out
 
 
+def _apply_day4_slice_distortions(
+    df: pd.DataFrame,
+    spec: ScenarioSpec,
+) -> pd.DataFrame:
+    """Apply controlled Day 4 slice-level interventions."""
+    rng = np.random.default_rng(spec.seed + 30_000)
+    out = df.copy()
+
+    if spec.name == "slice_hidden_failure":
+        sb_idx = out.index[out["loan_purpose"] == "small_business"].to_numpy()
+        flip_n = int(0.75 * len(sb_idx))
+        chosen = rng.choice(sb_idx, size=flip_n, replace=False)
+        out.loc[chosen, "actual"] = (1 - out.loc[chosen, "prediction"]).astype(float)
+        return out
+
+    if spec.name == "slice_insufficient_support":
+        tiny_idx = rng.choice(out.index.to_numpy(), size=25, replace=False)
+        out.loc[tiny_idx, "loan_purpose"] = "micro_grant"
+        # Make 22 of 25 (~88%) wrong
+        wrong_idx = tiny_idx[:22]
+        out.loc[wrong_idx, "actual"] = (1 - out.loc[wrong_idx, "prediction"]).astype(float)
+        return out
+
+    if spec.name == "slice_label_coverage_bias":
+        ft_idx = out.index[out["employment_type"] == "full_time"].to_numpy()
+        ft_mask = rng.choice(ft_idx, size=int(0.05 * len(ft_idx)), replace=False)
+        out.loc[ft_mask, "actual"] = np.nan
+
+        other_idx = out.index[out["employment_type"].isin(["contract", "self_employed"])].to_numpy()
+        other_mask = rng.choice(other_idx, size=int(0.85 * len(other_idx)), replace=False)
+        out.loc[other_mask, "actual"] = np.nan
+        return out
+
+    return out
+
+
 def generate_all_scenarios(
     output_dir: str | Path,
     *,
     include_monitoring_scenarios: bool = False,
+    include_slice_scenarios: bool = False,
 ) -> dict[str, Any]:
     """Generate synthetic loan monitoring CSVs and a scenario manifest.
 
     Args:
         output_dir: Base data directory (typically ``data/``).
-        include_monitoring_scenarios: When True, also generates the five Day 3
-            model monitoring scenarios alongside the six Day 1 scenarios.
+        include_monitoring_scenarios: Include the five Day 3 monitoring scenarios.
+        include_slice_scenarios: Include the four Day 4 slice-debugging scenarios.
 
     Returns:
         Manifest dictionary documenting all generated scenarios, seeds, row
@@ -445,13 +533,13 @@ def generate_all_scenarios(
     """
     base_dir = Path(output_dir)
     scenarios_manifest: list[dict[str, Any]] = []
-    specs = (
-        (*DEFAULT_SCENARIOS, *DAY3_MONITORING_SCENARIOS)
-        if include_monitoring_scenarios
-        else DEFAULT_SCENARIOS
-    )
+    spec_list = list(DEFAULT_SCENARIOS)
+    if include_monitoring_scenarios:
+        spec_list.extend(DAY3_MONITORING_SCENARIOS)
+    if include_slice_scenarios:
+        spec_list.extend(DAY4_SLICE_SCENARIOS)
 
-    for spec in specs:
+    for spec in spec_list:
         if spec.name == "current_numerical_drift":
             df = _sample_population(
                 spec,
@@ -464,6 +552,11 @@ def generate_all_scenarios(
                 employment_probs=(0.30, 0.15, 0.33, 0.22),
                 purpose_probs=(0.20, 0.12, 0.13, 0.25, 0.30),
             )
+        elif spec.name == "slice_composition_shift":
+            df = _sample_population(
+                spec,
+                employment_probs=(0.35, 0.10, 0.45, 0.10),
+            )
         else:
             df = _sample_population(spec)
 
@@ -473,6 +566,8 @@ def generate_all_scenarios(
             df["actual"] = np.nan
         elif spec.name.startswith("monitoring_"):
             df = _apply_day3_monitoring_distortions(df, spec)
+        elif spec.name.startswith("slice_"):
+            df = _apply_day4_slice_distortions(df, spec)
 
         target_path = base_dir / spec.relative_path
         target_path.parent.mkdir(parents=True, exist_ok=True)
