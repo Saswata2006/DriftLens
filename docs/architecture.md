@@ -16,7 +16,8 @@ DriftLens is structured into five decoupled layers:
 2. **Statistical & Quality Engines (`backend/engines/`)**
    - *Day 1:* `data_quality.py` implements schema compatibility, type/bounds checks, missingness, duplicate IDs, label validation, and JSON-serializable `DataQualityReport` generation.
    - *Day 2:* `backend/engines/drift/` implements numerical drift (`ks_2samp`, PSI, Wasserstein, JS distance), categorical drift (PSI, JS distance, assumption-checked Chi-square), Benjamini-Hochberg FDR correction, and `DriftDetector` producing strict JSON-serializable `DatasetDriftReport`s.
-   - *Future Milestones:* Prediction/confidence drift, high-confidence error detection, and slice-based debugging.
+   - *Day 3:* `backend/engines/monitoring/` implements model-output drift (prediction, probability, confidence), binary classification performance & confusion matrix, probability calibration (ECE/MCE/reliability bins), silent failure detection, and reference-vs-current performance comparison via `ModelMonitor`.
+   - *Future Milestones:* Slice-based debugging, alert orchestration, DuckDB persistence, FastAPI, and Next.js frontend.
 3. **Persistence & Storage (`backend/storage/`)**
    - *Planned for future milestones.*
    - Will persist historical monitoring runs, snapshots, and diagnostic reports (e.g., DuckDB / artifact store).
@@ -40,6 +41,12 @@ CSV Files (reference / current)
 ```
 
 ## 3. Synthetic Simulation Layer (`ml/`)
+
+Day 3 model monitoring in `backend/engines/monitoring/` evaluates output drift,
+classification, calibration, and confirmed failures after shared data-quality
+validation. It does not infer correctness from unlabeled predictions. The CLI
+returns status 2 for blocking quality errors and leaves downstream metrics
+unavailable in that case.
 
 - `ml/drift_simulator.py` and `scripts/generate_demo_data.py` provide deterministic, reproducible synthetic loan-default datasets for testing and demonstration.
 - This layer is strictly isolated from `backend/` monitoring logic so that the observability engine remains completely model-agnostic.
