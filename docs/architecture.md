@@ -15,7 +15,8 @@ DriftLens is structured into five decoupled layers:
      hard peak-memory guarantee.
 2. **Statistical & Quality Engines (`backend/engines/`)**
    - *Day 1:* `data_quality.py` implements schema compatibility, type/bounds checks, missingness, duplicate IDs, label validation, and JSON-serializable `DataQualityReport` generation.
-   - *Future Milestones:* Numerical drift tests (KS, PSI, Wasserstein), categorical drift tests (Chi-square, JSD), prediction/confidence drift, high-confidence error detection, and slice-based debugging.
+   - *Day 2:* `backend/engines/drift/` implements numerical drift (`ks_2samp`, PSI, Wasserstein, JS distance), categorical drift (PSI, JS distance, assumption-checked Chi-square), Benjamini-Hochberg FDR correction, and `DriftDetector` producing strict JSON-serializable `DatasetDriftReport`s.
+   - *Future Milestones:* Prediction/confidence drift, high-confidence error detection, and slice-based debugging.
 3. **Persistence & Storage (`backend/storage/`)**
    - *Planned for future milestones.*
    - Will persist historical monitoring runs, snapshots, and diagnostic reports (e.g., DuckDB / artifact store).
