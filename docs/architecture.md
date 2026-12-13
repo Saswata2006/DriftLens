@@ -20,14 +20,13 @@ DriftLens is structured into five decoupled layers:
    - *Day 4:* `backend/engines/slicing/`, `backend/engines/alerts/`, and `backend/engines/orchestration.py` implement slice discovery/evaluation/ranking, evidence-based alerts, overall status precedence, corrective recommendations, and `UnifiedMonitor`.
    - *Future Milestones:* DuckDB persistence, FastAPI, Docker, and Next.js frontend.
 3. **Persistence & Storage (`backend/storage/`)**
-   - *Planned for future milestones.*
-   - Will persist historical monitoring runs, snapshots, and diagnostic reports (e.g., DuckDB / artifact store).
+   - *Implemented in Day 5.*
+   - DuckDB-backed single-process persistence (`DatabaseManager`, idempotent `migrations.py`, `ModelRepository`, `RunRepository`) storing models, versioned data contracts, atomic monitoring runs, derived metrics, and alerts.
 4. **API Layer (`backend/app/`)**
-   - *Planned for future milestones.*
-   - Will expose FastAPI endpoints for dataset upload, monitoring run execution, report retrieval, and alert configuration.
+   - *Implemented in Day 5.*
+   - FastAPI REST API (`main.py`, `api/routes/`, `services/`) with streaming upload limits, guaranteed temp-file cleanup, concurrency gating, historical trend endpoints, and allowlisted demo runs.
 5. **Visualization & Frontend (Next.js)**
    - *Planned for future milestones.*
-   - Will provide an interactive dashboard for drift inspection, slice debugging, and alert triage.
 
 ## 2. Day 1 Data Flow
 

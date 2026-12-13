@@ -1,0 +1,35 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DRIFTLENS_DB_PATH=/app/data/driftlens.duckdb \
+    DRIFTLENS_DATA_DIR=/app/data \
+    DRIFTLENS_HOST=0.0.0.0 \
+    DRIFTLENS_PORT=8000
+
+WORKDIR /app
+
+# Create non-root user
+RUN useradd --create-home --shell /bin/bash driftlens
+
+COPY pyproject.toml requirements.lock README.md ./
+RUN python -m pip install --no-cache-dir --upgrade pip \
+    && python -m pip install --no-cache-dir -r requirements.lock
+
+COPY backend ./backend
+COPY ml ./ml
+COPY scripts ./scripts
+
+RUN python -m pip install --no-cache-dir --no-deps . \
+    && mkdir -p /app/data /app/reports \
+    && chown -R driftlens:driftlens /app
+
+USER driftlens
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)" || exit 1
+
+# Single worker required for DuckDB file-level write locking
+CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

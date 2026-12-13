@@ -1,0 +1,1 @@
+"""DuckDB repositories package."""

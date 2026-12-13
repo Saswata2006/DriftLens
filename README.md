@@ -8,23 +8,21 @@ Machine learning models in production silently degrade due to upstream data qual
 
 ## Current Implementation Status
 
-**Days 1–4 Complete (Foundation, Data Quality, Statistical Drift, Model Monitoring, Slicing, Alerts & Unified Orchestration):**
-- Model-agnostic `DataContract` supporting `features_only`, `features_and_predictions`, and `full` monitoring modes.
-- Safe CSV ingestion (`backend/app/services/ingestion.py`) with file/row/resource limits, duplicate-header detection, and structured exceptions.
-- `DataQualityEngine` (`backend/engines/data_quality.py`) producing JSON-serializable `DataQualityReport`s separating blocking errors from non-blocking warnings.
-- Statistical Data Drift Engine (`backend/engines/drift/`) with KS, PSI, Wasserstein, JS distance, assumption-checked Chi-square, Benjamini-Hochberg FDR correction, and CLI runner (`scripts/run_drift_analysis.py`).
-- Model Performance, Calibration & Silent Failure Engine (`backend/engines/monitoring/`) with prediction/probability/confidence drift, confusion matrices, 11 classification/ranking metrics, equal-width calibration (ECE, MCE), high-confidence failure detection, performance comparison, and CLI runner (`scripts/run_model_monitoring.py`).
-- Slice Debugging, Alerting & Unified Orchestration (`backend/engines/slicing/`, `backend/engines/alerts/`, `backend/engines/orchestration.py`) with automatic/user slice discovery, Wilson intervals, deterministic ranking, evidence-based alerts, status precedence, recommendations, and CLI runners (`scripts/run_slice_analysis.py`, `scripts/run_full_monitoring.py`).
-- Deterministic synthetic loan-default demo generator (`ml/drift_simulator.py`, `scripts/generate_demo_data.py`) producing 15 reproducible scenarios (6 Day 1 + 5 Day 3 + 4 Day 4) and `data/scenario_manifest.json`.
+**Days 1–5 Complete (Analytical Engines, DuckDB Persistence, FastAPI Backend & Docker):**
+- Model-agnostic `DataContract`, resource-aware CSV ingestion, and `DataQualityEngine`.
+- Statistical Data Drift Engine (`backend/engines/drift/`), Model Performance & Calibration Engine (`backend/engines/monitoring/`), Slice Debugging (`backend/engines/slicing/`), Alerts & Recommendations (`backend/engines/alerts/`), and `UnifiedMonitor` (`backend/engines/orchestration.py`).
+- DuckDB Persistence & Model Registry (`backend/storage/`) with idempotent migrations, atomic run/metric/alert writes, and record-ID sanitization.
+- FastAPI REST API (`backend/app/main.py`) with streaming upload limits, concurrency gating, historical trend comparisons, and allowlisted demo scenario execution.
+- Docker & Docker Compose support (`Dockerfile`, `docker-compose.yml`).
 
-## Scope & Non-Goals (Through Day 4)
+## Scope & Non-Goals (Through Day 5)
 
-- **In scope (Days 1–4):** Project scaffolding, Python 3.12 packaging, data contract, CSV ingestion, data quality engine, statistical feature drift engine, model performance/calibration/silent-failure monitoring, slice debugging, alerts, recommendations, unified orchestration, CLI runners, synthetic demo datasets, unit/integration tests, and documentation.
-- **Not yet implemented (Future Days):** DuckDB/historical storage, FastAPI endpoints, Docker infrastructure, and Next.js frontend.
+- **In scope (Days 1–5):** Analytical engines, CLI runners, DuckDB persistence, FastAPI REST API, history service, Docker backend packaging, and documentation.
+- **Not yet implemented (Future Days):** Next.js frontend UI, authentication, and multi-tenant production hardening.
 
 ## Planned Architecture
 
-See [docs/architecture.md](docs/architecture.md), [docs/data_contract.md](docs/data_contract.md), [docs/statistical_methods.md](docs/statistical_methods.md), [docs/model_monitoring.md](docs/model_monitoring.md), [docs/slice_debugging.md](docs/slice_debugging.md), and [docs/alert_policies.md](docs/alert_policies.md).
+See [docs/architecture.md](docs/architecture.md), [docs/data_contract.md](docs/data_contract.md), [docs/statistical_methods.md](docs/statistical_methods.md), [docs/model_monitoring.md](docs/model_monitoring.md), [docs/slice_debugging.md](docs/slice_debugging.md), [docs/alert_policies.md](docs/alert_policies.md), [docs/api.md](docs/api.md), [docs/database.md](docs/database.md), and [docs/deployment.md](docs/deployment.md).
 
 ## Development Roadmap
 
@@ -32,7 +30,8 @@ See [docs/architecture.md](docs/architecture.md), [docs/data_contract.md](docs/d
 - **Day 2 (Done):** Statistical numerical & categorical data drift engine, Benjamini-Hochberg FDR correction, and CLI drift runner.
 - **Day 3 (Done):** Model performance, calibration, output drift, silent failure detection, and monitoring CLI runner.
 - **Day 4 (Done):** Slice-based debugging, evidence-based alerts, status precedence, recommendations, and unified monitoring CLI.
-- **Upcoming:** Historical run persistence (DuckDB), FastAPI backend, and Next.js frontend.
+- **Day 5 (Done):** DuckDB persistence, model registry, FastAPI REST API, historical trends, and Docker packaging.
+- **Upcoming:** Next.js frontend.
 
 ## Local Installation
 
@@ -76,7 +75,7 @@ object columns or when reference and current frames coexist.
 python scripts/generate_demo_data.py
 ```
 
-This generates 6 synthetic CSVs under `data/reference/` and `data/current/`, along with `data/scenario_manifest.json`.
+This generates 15 synthetic CSVs (1 reference dataset and 14 current monitoring scenarios) under `data/reference/` and `data/current/`, along with `data/scenario_manifest.json`.
 
 ## Running Tests & Quality Checks
 

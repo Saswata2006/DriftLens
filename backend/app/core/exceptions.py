@@ -47,3 +47,19 @@ class RowCountLimitError(DataIngestionError):
 
 class ResourceLimitError(DataIngestionError):
     """Raised when column, field, cell, or estimated memory limits are exceeded."""
+
+
+class StorageError(DriftLensError):
+    """Base exception for database and persistence failures."""
+
+
+class ResourceNotFoundError(StorageError):
+    """Raised when a requested model, version, or monitoring run does not exist."""
+
+
+class ConflictError(StorageError):
+    """Raised when registering a duplicate model or model version."""
+
+
+class CapacityExceededError(DriftLensError):
+    """Raised when concurrent monitoring execution capacity is exhausted."""

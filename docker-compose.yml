@@ -1,0 +1,17 @@
+services:
+  driftlens-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: driftlens-api
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DRIFTLENS_LOG_LEVEL: INFO
+      DRIFTLENS_DB_PATH: /app/data/driftlens.duckdb
+      DRIFTLENS_DATA_DIR: /app/data
+      DRIFTLENS_MAX_CONCURRENT_RUNS: "1"
+      DRIFTLENS_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
