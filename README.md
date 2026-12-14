@@ -88,6 +88,8 @@ python -m ruff check .
 python -m ruff format --check .
 ```
 
+For reproducible CI commands, isolated full-stack browser verification, and the separate release security gate, see [CI/CD and release verification](docs/ci-cd.md). The current [image findings](docs/security/container-scans.md) remain release blockers.
+
 ## Frontend Workspace (Day 6)
 
 Requires **Node.js >= 20.9.0** (`v22.23.5` and `npm 10.9.9` verified; Vitest 5 uses `^22.12.0`). See [docs/frontend.md](docs/frontend.md) for full dependency versions, audit results, accessibility scope, and Playwright commands.

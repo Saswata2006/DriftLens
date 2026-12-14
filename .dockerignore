@@ -17,3 +17,9 @@ data/*.duckdb*
 reports/
 *.log
 .DS_Store
+frontend/
+data/
+docs/
+tests/
+.github/
+.gitignore

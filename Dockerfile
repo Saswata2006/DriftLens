@@ -1,9 +1,13 @@
 FROM python:3.12-slim
 
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DRIFTLENS_DB_PATH=/app/data/driftlens.duckdb \
-    DRIFTLENS_DATA_DIR=/app/data \
+    DRIFTLENS_DATA_DIR=/app/demo-data \
     DRIFTLENS_HOST=0.0.0.0 \
     DRIFTLENS_PORT=8000
 
@@ -12,15 +16,20 @@ WORKDIR /app
 # Create non-root user
 RUN useradd --create-home --shell /bin/bash driftlens
 
-COPY pyproject.toml requirements.lock README.md ./
-RUN python -m pip install --no-cache-dir --upgrade pip \
-    && python -m pip install --no-cache-dir -r requirements.lock
+COPY pyproject.toml requirements.runtime.lock README.md ./
+RUN python -m pip install --no-cache-dir pip==26.3.1 \
+    && python -m pip install --no-cache-dir -r requirements.runtime.lock \
+    && python -m pip check
 
 COPY backend ./backend
 COPY ml ./ml
 COPY scripts ./scripts
 
 RUN python -m pip install --no-cache-dir --no-deps . \
+    && python scripts/generate_demo_data.py \
+    && mv data demo-data \
+    && python -m pip uninstall -y setuptools \
+    && python -m pip check \
     && mkdir -p /app/data /app/reports \
     && chown -R driftlens:driftlens /app
 
