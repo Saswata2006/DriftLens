@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+:root {
+  /* Light Theme — Scientific Intelligence Workspace */
+  --bg-app: #f8fafc;
+  --bg-sidebar: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-elevated: #e2e8f0;
+  --border-subtle: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --accent-primary: #115e59;
+  --accent-primary-hover: #134e4a;
+  --accent-fg: #ffffff;
+  --accent-primary-muted: rgba(15, 118, 110, 0.12);
+
+  /* Semantic Status Colors */
+  --status-healthy: #166534;
+  --status-healthy-bg: rgba(21, 128, 61, 0.12);
+  --status-warning: #92400e;
+  --status-warning-bg: rgba(180, 83, 9, 0.12);
+  --status-high: #9a3412;
+  --status-high-bg: rgba(194, 65, 12, 0.12);
+  --status-critical: #991b1b;
+  --status-critical-bg: rgba(185, 28, 28, 0.12);
+  --status-unavailable: #475569;
+  --status-unavailable-bg: rgba(100, 116, 139, 0.14);
+  --status-info: #075985;
+  --status-info-bg: rgba(3, 105, 161, 0.12);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+.dark {
+  /* Dark Theme — Scientific Intelligence Workspace */
+  --bg-app: #0d1117;
+  --bg-sidebar: #10151c;
+  --bg-card: #161b22;
+  --bg-elevated: #1c2430;
+  --border-subtle: #30363d;
+  --border-strong: #484f58;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #8b949e;
+  --accent-primary: #2dd4bf;
+  --accent-primary-hover: #5eead4;
+  --accent-fg: #091016;
+  --accent-primary-muted: rgba(45, 212, 191, 0.14);
+
+  /* Semantic Status Colors */
+  --status-healthy: #4ade80;
+  --status-healthy-bg: rgba(34, 197, 94, 0.14);
+  --status-warning: #fbbf24;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-high: #fb923c;
+  --status-high-bg: rgba(249, 115, 22, 0.14);
+  --status-critical: #ff8080;
+  --status-critical-bg: rgba(239, 68, 68, 0.15);
+  --status-unavailable: #94a3b8;
+  --status-unavailable-bg: rgba(148, 163, 184, 0.14);
+  --status-info: #38bdf8;
+  --status-info-bg: rgba(56, 189, 248, 0.14);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
