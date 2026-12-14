@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+<title id="title">DriftLens — ML Observability and Model Drift Debugger</title><desc id="desc">A teal lens examines a scientific signal over a graphite grid.</desc>
+<rect width="1200" height="360" rx="22" fill="#0d141c"/>
+<path d="M0 60H1200M0 120H1200M0 180H1200M0 240H1200M0 300H1200M60 0V360M120 0V360M180 0V360M240 0V360M300 0V360M360 0V360M420 0V360M480 0V360M540 0V360M600 0V360M660 0V360M720 0V360M780 0V360M840 0V360M900 0V360M960 0V360M1020 0V360M1080 0V360M1140 0V360" stroke="#263545" stroke-width="1" opacity=".42"/>
+<rect x="68" y="56" width="84" height="84" rx="21" fill="#122b30" stroke="#2dd4bf" stroke-width="2"/>
+<circle cx="110" cy="98" r="23" fill="none" stroke="#31d5c2" stroke-width="3"/>
+<path d="M91 103l10-10 9 8 12-14 9 9" fill="none" stroke="#31d5c2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M127 116l12 12" stroke="#31d5c2" stroke-width="4" stroke-linecap="round"/>
+<text x="68" y="206" fill="#f3f7fa" font-family="system-ui,Arial,sans-serif" font-size="63" font-weight="700" letter-spacing="-2">DriftLens</text>
+<text x="70" y="243" fill="#7ddbd0" font-family="system-ui,Arial,sans-serif" font-size="18" font-weight="600" letter-spacing="1.8">ML OBSERVABILITY &amp; MODEL DRIFT DEBUGGER</text>
+<text x="70" y="302" fill="#bcc9d4" font-family="system-ui,Arial,sans-serif" font-size="18">Detect drift. Investigate silent failures. Understand model reliability.</text>
+<path d="M650 207h72l17-17 19 17h45l25-64 25 130 27-65h47l20-31 25 30h138" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M650 207h72l17-17 19 17h45l25-64 25 130 27-65h47l20-31 25 30h138" fill="none" stroke="#2dd4bf" stroke-width="11" opacity=".11"/>
+<circle cx="828" cy="143" r="7" fill="#2dd4bf"/><circle cx="853" cy="273" r="7" fill="#f59e0b"/><circle cx="1002" cy="207" r="7" fill="#ef565b"/>
+<text x="930" y="106" fill="#9aafbf" font-family="ui-monospace,monospace" font-size="13">SIGNAL / EVIDENCE / REPORT</text>
+</svg>
