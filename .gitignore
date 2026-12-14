@@ -40,3 +40,16 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Frontend (Next.js, Node, Playwright)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+frontend/tsconfig.tsbuildinfo
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+*.duckdb*

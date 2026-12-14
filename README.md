@@ -8,21 +8,22 @@ Machine learning models in production silently degrade due to upstream data qual
 
 ## Current Implementation Status
 
-**Days 1–5 Complete (Analytical Engines, DuckDB Persistence, FastAPI Backend & Docker):**
+**Days 1–6 Complete (Analytical Engines, DuckDB Persistence, FastAPI Backend, Docker Config & Next.js Dashboard):**
 - Model-agnostic `DataContract`, resource-aware CSV ingestion, and `DataQualityEngine`.
 - Statistical Data Drift Engine (`backend/engines/drift/`), Model Performance & Calibration Engine (`backend/engines/monitoring/`), Slice Debugging (`backend/engines/slicing/`), Alerts & Recommendations (`backend/engines/alerts/`), and `UnifiedMonitor` (`backend/engines/orchestration.py`).
 - DuckDB Persistence & Model Registry (`backend/storage/`) with idempotent migrations, atomic run/metric/alert writes, and record-ID sanitization.
 - FastAPI REST API (`backend/app/main.py`) with streaming upload limits, concurrency gating, historical trend comparisons, and allowlisted demo scenario execution.
-- Docker & Docker Compose support (`Dockerfile`, `docker-compose.yml`).
+- Next.js 16 / React 19 / TypeScript / Tailwind CSS 4 Observability Dashboard (`frontend/`) with Model Registry, Synthetic Demo Lab, CSV Upload execution, 6 scientific analytical views (Plotly.js), Historical Comparability Trends, sanitized JSON report export, dark/light themes, and WCAG 2.2 AA accessibility QA.
+- Docker & Docker Compose backend packaging (`Dockerfile`, `docker-compose.yml`; container runtime verification scheduled for Day 7).
 
-## Scope & Non-Goals (Through Day 5)
+## Scope & Non-Goals (Through Day 6)
 
-- **In scope (Days 1–5):** Analytical engines, CLI runners, DuckDB persistence, FastAPI REST API, history service, Docker backend packaging, and documentation.
-- **Not yet implemented (Future Days):** Next.js frontend UI, authentication, and multi-tenant production hardening.
+- **In scope (Days 1–6):** Analytical engines, CLI runners, DuckDB persistence, FastAPI REST API, history service, Next.js frontend workspace, local-only Docker backend config, and documentation.
+- **Not yet implemented (Day 7 / Future):** Full-stack Docker runtime verification, authentication, public hosting, and multi-tenant production hardening.
 
 ## Planned Architecture
 
-See [docs/architecture.md](docs/architecture.md), [docs/data_contract.md](docs/data_contract.md), [docs/statistical_methods.md](docs/statistical_methods.md), [docs/model_monitoring.md](docs/model_monitoring.md), [docs/slice_debugging.md](docs/slice_debugging.md), [docs/alert_policies.md](docs/alert_policies.md), [docs/api.md](docs/api.md), [docs/database.md](docs/database.md), and [docs/deployment.md](docs/deployment.md).
+See [docs/architecture.md](docs/architecture.md), [docs/data_contract.md](docs/data_contract.md), [docs/statistical_methods.md](docs/statistical_methods.md), [docs/model_monitoring.md](docs/model_monitoring.md), [docs/slice_debugging.md](docs/slice_debugging.md), [docs/alert_policies.md](docs/alert_policies.md), [docs/api.md](docs/api.md), [docs/database.md](docs/database.md), [docs/deployment.md](docs/deployment.md), and [docs/frontend.md](docs/frontend.md).
 
 ## Development Roadmap
 
@@ -31,7 +32,8 @@ See [docs/architecture.md](docs/architecture.md), [docs/data_contract.md](docs/d
 - **Day 3 (Done):** Model performance, calibration, output drift, silent failure detection, and monitoring CLI runner.
 - **Day 4 (Done):** Slice-based debugging, evidence-based alerts, status precedence, recommendations, and unified monitoring CLI.
 - **Day 5 (Done):** DuckDB persistence, model registry, FastAPI REST API, historical trends, and Docker packaging.
-- **Upcoming:** Next.js frontend.
+- **Day 6 (Done):** Next.js observability dashboard, scientific Plotly visualizations, historical comparability safeguards, accessibility QA, and dependency security remediation.
+- **Day 7 (Upcoming):** Docker runtime verification, end-to-end polish, and portfolio release documentation.
 
 ## Local Installation
 
@@ -84,6 +86,21 @@ python -m pytest -q
 python -m pytest --cov=backend --cov=ml --cov-report=term-missing
 python -m ruff check .
 python -m ruff format --check .
+```
+
+## Frontend Workspace (Day 6)
+
+Requires **Node.js >= 20.9.0** (`v22.23.5` and `npm 10.9.9` verified; Vitest 5 uses `^22.12.0`). See [docs/frontend.md](docs/frontend.md) for full dependency versions, audit results, accessibility scope, and Playwright commands.
+
+```bash
+# Terminal 1: Start local single-worker FastAPI + DuckDB backend
+.venv/bin/uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1
+
+# Terminal 2: Clean install, verify, and run Next.js frontend
+cd frontend
+npm ci
+npm run typecheck && npm run lint && npm test && npm run build
+npm run start
 ```
 
 ## Synthetic Dataset Disclaimer
