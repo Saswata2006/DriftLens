@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 docker_cli="${DOCKER_CLI:-docker}"
 project="${DRIFTLENS_VERIFY_PROJECT:-driftlens_verify_$(date +%s)_$$}"
 volume="${project}_duckdb_data"
+fixture_stage=""
+created_fixtures=()
 
 if lsof -nP -iTCP:3000 -iTCP:8000 -sTCP:LISTEN >/dev/null; then
   echo "Ports 3000 or 8000 are in use; stop only your own test stack or choose another time." >&2
@@ -23,12 +25,31 @@ cleanup() {
   fi
   "$docker_cli" compose -p "$project" down --remove-orphans || true
   "$docker_cli" volume rm "$volume" >/dev/null 2>&1 || true
+  if [ "${#created_fixtures[@]}" -gt 0 ]; then
+    rm -f -- "${created_fixtures[@]}"
+  fi
+  if [ -n "$fixture_stage" ]; then
+    rm -rf -- "$fixture_stage"
+  fi
   exit "$status"
 }
 trap cleanup EXIT
 
 "$docker_cli" compose -p "$project" up --build -d --wait --wait-timeout 180
 "$docker_cli" compose -p "$project" ps
+# The image generates synthetic CSVs during its build. Playwright also reads
+# those CSVs from the host checkout, where ignored data/ files do not exist in CI.
+fixture_stage="$(mktemp -d)"
+"$docker_cli" compose -p "$project" cp backend:/app/demo-data/. "$fixture_stage/"
+for source in "$fixture_stage"/reference/*.csv "$fixture_stage"/current/*.csv; do
+  [ -f "$source" ] || continue
+  destination="data/${source#"$fixture_stage"/}"
+  if [ ! -e "$destination" ]; then
+    mkdir -p "$(dirname "$destination")"
+    cp -- "$source" "$destination"
+    created_fixtures+=("$destination")
+  fi
+done
 (
   cd frontend
   npx playwright test \
