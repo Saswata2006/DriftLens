@@ -16,6 +16,7 @@ from backend.app.schemas.drift import (
 from backend.app.schemas.monitoring import (
     CalibrationBin,
     CalibrationResult,
+    ConfusionMatrixResult,
     ContinuousOutputDriftResult,
     DegradationStatus,
     MetricComparison,
@@ -61,6 +62,23 @@ def _quality() -> DataQualityReport:
     )
 
 
+def _confusion(correct: int) -> ConfusionMatrixResult:
+    tn = correct // 2
+    tp = correct - tn
+    fp = 50 - tn
+    fn = 50 - tp
+    return ConfusionMatrixResult(
+        labels=[0, 1],
+        eligible_count=100,
+        tn=tn,
+        fp=fp,
+        fn=fn,
+        tp=tp,
+        raw_matrix=[[tn, fp], [fn, tp]],
+        normalized_matrix=[[tn / 50, fp / 50], [fn / 50, tp / 50]],
+    )
+
+
 def _monitor(**updates) -> ModelMonitoringReport:
     capability = MonitoringCapability(
         mode=MonitoringMode.FULL,
@@ -74,6 +92,8 @@ def _monitor(**updates) -> ModelMonitoringReport:
         can_evaluate_current_performance=True,
         can_compare_performance=True,
     )
+    updates.setdefault("reference_confusion_matrix", _confusion(80))
+    updates.setdefault("current_confusion_matrix", _confusion(60))
     return ModelMonitoringReport(
         validation_passed=True, capability=capability, config=MonitoringConfig(), **updates
     )
@@ -217,6 +237,8 @@ def test_slice_alert_numeric_boundaries(
             "above": np.nextafter(0.25, 0.0),
         }[position]
         ev = _slice(
+            reference_confusion_matrix=_confusion(50),
+            current_confusion_matrix=_confusion(25),
             reference_performance=PerformanceMetricsResult(
                 status=MetricStatus.AVAILABLE,
                 total_count=100,
@@ -235,6 +257,13 @@ def test_slice_alert_numeric_boundaries(
         config = SliceConfig(accuracy_degradation_threshold=0.25)
     elif field in ("overall_accuracy_gap", "complement_accuracy_gap"):
         ev = _slice(**{field: -magnitude})
+    elif field == "error_contribution_share":
+        ev = _slice(
+            error_contribution_share=magnitude,
+            population_shift=SlicePopulationShift(
+                reference_share=0.1, current_share=0.1, share_diff_pp=0.0
+            ),
+        )
     else:
         ev = _slice(**{field: magnitude})
     alerts = [
@@ -260,7 +289,14 @@ def test_slice_alert_numeric_boundaries(
 def test_overall_gap_high_escalation_boundary(magnitude: float, expected: AlertSeverity) -> None:
     alerts = [
         a
-        for a in _slice_alerts(_slice(overall_accuracy_gap=-magnitude))
+        for a in _slice_alerts(
+            _slice(
+                overall_accuracy_gap=-magnitude,
+                reference_overall_accuracy_gap=0.0,
+                reference_confusion_matrix=_confusion(80),
+                current_confusion_matrix=_confusion(50),
+            )
+        )
         if a.metric_name == "overall_accuracy_gap"
     ]
     assert len(alerts) == 1
@@ -270,7 +306,19 @@ def test_overall_gap_high_escalation_boundary(magnitude: float, expected: AlertS
 @pytest.mark.parametrize("count,expected", [(9, False), (10, False), (11, True)])
 def test_slice_alert_display_limit_boundary(count: int, expected: bool) -> None:
     config = SliceConfig()
-    analysis = _analysis([_slice(i, error_contribution_share=0.3) for i in range(count)], config)
+    analysis = _analysis(
+        [
+            _slice(
+                i,
+                error_contribution_share=0.3,
+                population_shift=SlicePopulationShift(
+                    reference_share=0.1, current_share=0.1, share_diff_pp=0.0
+                ),
+            )
+            for i in range(count)
+        ],
+        config,
+    )
     summary = AlertEngine().evaluate(
         ref_quality=_quality(),
         cur_quality=_quality(),
@@ -514,8 +562,29 @@ def test_slice_alerts_require_supported_and_available_evidence(
         current_performance=performance,
         overall_accuracy_gap=gap,
         error_contribution_share=contribution,
+        population_shift=SlicePopulationShift(
+            reference_share=0.1, current_share=0.1, share_diff_pp=0.0
+        ),
     )
     assert {a.metric_name for a in _slice_alerts(ev)} == expected_metrics
+
+
+def test_error_contribution_requires_excess_over_population_share() -> None:
+    ev = _slice(error_contribution_share=0.50)
+    assert all(a.metric_name != "error_contribution_share" for a in _slice_alerts(ev))
+
+
+def test_error_contribution_uses_labeled_population_share_when_available() -> None:
+    ev = _slice(
+        error_contribution_share=0.30,
+        current_labeled_population_share=0.25,
+        population_shift=SlicePopulationShift(
+            reference_share=0.1, current_share=0.1, share_diff_pp=0.0
+        ),
+    )
+    assert all(a.metric_name != "error_contribution_share" for a in _slice_alerts(ev))
+    ev.current_labeled_population_share = 0.15
+    assert any(a.metric_name == "error_contribution_share" for a in _slice_alerts(ev))
 
 
 @pytest.mark.parametrize(

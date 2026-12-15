@@ -338,10 +338,10 @@ test.describe("DriftLens Day 6 Phase E: Integrated QA, Accessibility, Matrix & B
 
     // Alert Center Screenshot + Authoritative Full Counts
     await page.goto(`/runs/${encodeURIComponent(degradedRunId)}/alerts`);
-    await expect(page.getByText("Total alerts: 58")).toBeVisible();
+    await expect(page.getByText("Total alerts: 43")).toBeVisible();
     await expect(page.getByTestId("severity-count-critical")).toContainText("1");
     await expect(page.getByTestId("severity-count-high")).toContainText("37");
-    await expect(page.getByTestId("severity-count-warning")).toContainText("20");
+    await expect(page.getByTestId("severity-count-warning")).toContainText("5");
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "alert-center.png"),
       fullPage: true,

@@ -162,7 +162,7 @@ test.describe("DriftLens Phase C Scientific Analytical Dashboards", () => {
     await expect(
       page.getByRole("heading", { name: "Alert Center" })
     ).toBeVisible();
-    await expect(page.getByText("Total alerts: 58")).toBeVisible();
+    await expect(page.getByText("Total alerts: 43")).toBeVisible();
     await expect(page.getByTestId("alerts-truncation-notice")).toBeVisible();
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "alert-center.png"),

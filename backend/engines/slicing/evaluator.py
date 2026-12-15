@@ -74,8 +74,10 @@ def evaluate_slice(
     monitoring_config: MonitoringConfig,
     *,
     overall_cur_accuracy: float | None = None,
+    overall_ref_accuracy: float | None = None,
     overall_cur_f1: float | None = None,
     total_cur_errors: int | None = None,
+    overall_cur_labeled_records: int | None = None,
     run_within_slice_drift: bool = False,
     drift_config: DriftConfig | None = None,
 ) -> SliceEvaluationResult:
@@ -205,6 +207,11 @@ def evaluate_slice(
         if (cur_perf.accuracy is not None and overall_cur_accuracy is not None)
         else None
     )
+    reference_overall_acc_gap = (
+        (ref_perf.accuracy - overall_ref_accuracy)
+        if (ref_perf.accuracy is not None and overall_ref_accuracy is not None)
+        else None
+    )
     overall_f1_gap = (
         (cur_perf.f1_score - overall_cur_f1)
         if (cur_perf.f1_score is not None and overall_cur_f1 is not None)
@@ -292,6 +299,11 @@ def evaluate_slice(
         current_total_records=cur_count,
         reference_labeled_records=ref_labeled,
         current_labeled_records=cur_labeled,
+        current_labeled_population_share=(
+            cur_labeled / overall_cur_labeled_records
+            if overall_cur_labeled_records is not None and overall_cur_labeled_records > 0
+            else None
+        ),
         reference_label_coverage_pct=ref_cov,
         current_label_coverage_pct=cur_cov,
         population_shift=pop_shift,
@@ -308,6 +320,7 @@ def evaluate_slice(
         current_silent_failures=cur_sf if cur_sf.status != MetricStatus.UNAVAILABLE else None,
         performance_comparison=comp if comp.status != MetricStatus.UNAVAILABLE else None,
         overall_accuracy_gap=overall_acc_gap,
+        reference_overall_accuracy_gap=reference_overall_acc_gap,
         complement_accuracy_gap=comp_acc_gap,
         overall_f1_gap=overall_f1_gap,
         complement_f1_gap=comp_f1_gap,
