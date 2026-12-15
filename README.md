@@ -100,7 +100,7 @@ The tests and thresholds are diagnostic tools, not universal production decision
 
 All **322 reported passing tests** were verified locally: 281 Python, 36 Vitest and five Playwright specifications. Backend and ML coverage measured **95.03%**. The browser suite exercised the real containerized stack, two flagship benchmarks, 88 responsive checks and automated axe-core checks with zero detected violations in the tested scope. This is not formal WCAG certification. Python and npm installs use checked-in locks; CI checks runtime-lock synchronization, Docker health, and isolated browser runs. DuckDB persistence was verified across backend restart and container recreation.
 
-**GitHub-hosted status:** the [latest inspected branch run](https://github.com/Saswata2006/DriftLens/actions/runs/49385890525) on 14 December 2026 completed with **failure**. Backend and frontend jobs passed. Container browser integration failed because generated synthetic CSVs were absent on the runner; the strict image security job also failed. Local browser success does not resolve that hosted failure. No passing CI or security badge is shown.
+**GitHub-hosted status:** the [latest inspected main run](https://github.com/Saswata2006/DriftLens/actions/runs/49392841400) on 14 December 2026 completed with **failure**. Backend, frontend, and container browser integration jobs passed. The strict image security job failed on unresolved findings. No passing security badge is shown.
 
 ## Stack
 
@@ -114,12 +114,11 @@ All **322 reported passing tests** were verified locally: 281 Python, 36 Vitest 
 
 ## Run locally
 
-The full-stack Docker changes are on `feat/deployment-documentation`; checkout that branch after cloning until they are merged into the default branch. Docker Desktop and Compose are required.
+The full-stack Docker changes are merged into the default branch. Docker Desktop and Compose are required.
 
 ```bash
 git clone https://github.com/Saswata2006/DriftLens.git
 cd DriftLens
-git checkout feat/deployment-documentation
 docker compose up --build -d
 docker compose ps
 ```
