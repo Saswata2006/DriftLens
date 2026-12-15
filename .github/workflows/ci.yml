@@ -127,6 +127,7 @@ jobs:
       - name: Backend image vulnerability report
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          cache-dir: ${{ env.TRIVY_CACHE_DIR }}
           scan-type: image
           image-ref: ${{ steps.images.outputs.backend }}
           format: json
@@ -139,6 +140,7 @@ jobs:
         if: always() && steps.images.outcome == 'success'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          cache-dir: ${{ env.TRIVY_CACHE_DIR }}
           scan-type: image
           image-ref: ${{ steps.images.outputs.frontend }}
           format: json
@@ -153,7 +155,9 @@ jobs:
       - name: Record scanner and vulnerability DB metadata
         if: always()
         run: |
-          trivy --version
+          trivy --version | tee trivy-scanner-version-ci.txt
+          uname -m | tee trivy-runner-architecture-ci.txt
+          date -u +%Y-%m-%dT%H:%M:%SZ | tee trivy-scan-recorded-at-ci.txt
           test -s "$TRIVY_CACHE_DIR/db/metadata.json"
           cp "$TRIVY_CACHE_DIR/db/metadata.json" trivy-db-metadata-ci.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -163,5 +167,8 @@ jobs:
           path: |
             trivy-*-ci.json
             trivy-db-metadata-ci.json
+            trivy-scanner-version-ci.txt
+            trivy-runner-architecture-ci.txt
+            trivy-scan-recorded-at-ci.txt
           if-no-files-found: warn
           retention-days: 30

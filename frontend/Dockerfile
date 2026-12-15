@@ -12,6 +12,7 @@ ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 WORKDIR /app
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
+    && apt-get remove -y --no-install-recommends mount \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --from=build --chown=node:node /app/.next/standalone ./
