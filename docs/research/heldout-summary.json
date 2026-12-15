@@ -1,0 +1,718 @@
+{
+  "paired_batches": 270,
+  "stable_paired_batches": 100,
+  "paired_stable_discordance": {
+    "actionable_to_nonactionable": 31,
+    "nonactionable_to_actionable": 0
+  },
+  "baseline": {
+    "stable_batches": 100,
+    "stable_warning": {
+      "numerator": 66,
+      "denominator": 100,
+      "rate": 0.66,
+      "wilson_95": [
+        0.5627772885472462,
+        0.7453847920265184
+      ]
+    },
+    "stable_action_required": {
+      "numerator": 34,
+      "denominator": 100,
+      "rate": 0.34,
+      "wilson_95": [
+        0.25461520797348164,
+        0.43722271145275377
+      ]
+    },
+    "stable_critical": {
+      "numerator": 0,
+      "denominator": 100,
+      "rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.03699349820698568
+      ]
+    },
+    "stable_actionable": {
+      "numerator": 34,
+      "denominator": 100,
+      "rate": 0.34,
+      "wilson_95": [
+        0.25461520797348164,
+        0.43722271145275377
+      ]
+    },
+    "stable_raw_alerts": {
+      "mean": 21.32,
+      "median": 21.0,
+      "p90_nearest_rank": 24
+    },
+    "mean_runtime_seconds": 0.5723433333333333,
+    "mechanism_detection": {
+      "class_imbalance": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_categorical_drift": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_numerical_drift": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_quality_failure": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_unlabeled": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_high_confidence_failures": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_mild_degradation": {
+        "numerator": 8,
+        "denominator": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366418,
+          0.9433178485456248
+        ]
+      },
+      "monitoring_miscalibration": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_moderate_degradation": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_partial_labels": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_performance_degradation": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "slice_composition_shift": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "slice_hidden_failure": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "slice_label_coverage_bias": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "unseen_category": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      }
+    },
+    "mechanism_actionable": {
+      "class_imbalance": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_categorical_drift": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_numerical_drift": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_quality_failure": {
+        "numerator": 0,
+        "denominator": 10,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775327998628892
+        ]
+      },
+      "current_unlabeled": {
+        "numerator": 0,
+        "denominator": 10,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775327998628892
+        ]
+      },
+      "monitoring_high_confidence_failures": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_mild_degradation": {
+        "numerator": 9,
+        "denominator": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.5958499732047615,
+          0.9821237869049271
+        ]
+      },
+      "monitoring_miscalibration": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_moderate_degradation": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_partial_labels": {
+        "numerator": 4,
+        "denominator": 10,
+        "rate": 0.4,
+        "wilson_95": [
+          0.16818032970623614,
+          0.6873262302663417
+        ]
+      },
+      "monitoring_performance_degradation": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "slice_composition_shift": {
+        "numerator": 9,
+        "denominator": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.5958499732047615,
+          0.9821237869049271
+        ]
+      },
+      "slice_hidden_failure": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "slice_insufficient_support": {
+        "numerator": 3,
+        "denominator": 10,
+        "rate": 0.3,
+        "wilson_95": [
+          0.10779126740630099,
+          0.6032218525388546
+        ]
+      },
+      "slice_label_coverage_bias": {
+        "numerator": 8,
+        "denominator": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366418,
+          0.9433178485456248
+        ]
+      },
+      "small_sample": {
+        "numerator": 3,
+        "denominator": 10,
+        "rate": 0.3,
+        "wilson_95": [
+          0.10779126740630099,
+          0.6032218525388546
+        ]
+      },
+      "unseen_category": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      }
+    },
+    "stable_rule_frequency": {
+      "slice_performance:error_contribution_share:warning": 665,
+      "slice_performance:overall_accuracy_gap:warning": 232,
+      "slice_performance:complement_accuracy_gap:warning": 52,
+      "calibration:mce:info": 36,
+      "slice_performance:overall_accuracy_gap:high": 44,
+      "model_performance:degraded_metric_count:high": 5,
+      "model_performance:f1_score:high": 4,
+      "model_performance:precision:warning": 3,
+      "model_performance:average_precision:warning": 4,
+      "slice_performance:accuracy_drop:high": 7,
+      "model_performance:roc_auc:high": 1,
+      "calibration:ece:warning": 2,
+      "model_performance:mcc:warning": 2,
+      "model_performance:balanced_accuracy:warning": 1,
+      "model_performance:recall:warning": 3
+    },
+    "grouped_actionable_count": null
+  },
+  "final": {
+    "stable_batches": 100,
+    "stable_warning": {
+      "numerator": 97,
+      "denominator": 100,
+      "rate": 0.97,
+      "wilson_95": [
+        0.9154806357094724,
+        0.9897454759759611
+      ]
+    },
+    "stable_action_required": {
+      "numerator": 3,
+      "denominator": 100,
+      "rate": 0.03,
+      "wilson_95": [
+        0.010254524024038925,
+        0.0845193642905276
+      ]
+    },
+    "stable_critical": {
+      "numerator": 0,
+      "denominator": 100,
+      "rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.03699349820698568
+      ]
+    },
+    "stable_actionable": {
+      "numerator": 3,
+      "denominator": 100,
+      "rate": 0.03,
+      "wilson_95": [
+        0.010254524024038925,
+        0.0845193642905276
+      ]
+    },
+    "stable_raw_alerts": {
+      "mean": 7.07,
+      "median": 7.0,
+      "p90_nearest_rank": 9
+    },
+    "mean_runtime_seconds": 0.5835488888888889,
+    "mechanism_detection": {
+      "class_imbalance": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_categorical_drift": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_numerical_drift": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_quality_failure": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_unlabeled": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_high_confidence_failures": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_mild_degradation": {
+        "numerator": 6,
+        "denominator": 10,
+        "rate": 0.6,
+        "wilson_95": [
+          0.31267376973365824,
+          0.8318196702937638
+        ]
+      },
+      "monitoring_miscalibration": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_moderate_degradation": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_partial_labels": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_performance_degradation": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "slice_composition_shift": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "slice_hidden_failure": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "slice_label_coverage_bias": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "unseen_category": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      }
+    },
+    "mechanism_actionable": {
+      "class_imbalance": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_categorical_drift": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_numerical_drift": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "current_quality_failure": {
+        "numerator": 0,
+        "denominator": 10,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775327998628892
+        ]
+      },
+      "current_unlabeled": {
+        "numerator": 0,
+        "denominator": 10,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775327998628892
+        ]
+      },
+      "monitoring_high_confidence_failures": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_mild_degradation": {
+        "numerator": 8,
+        "denominator": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4901624715366418,
+          0.9433178485456248
+        ]
+      },
+      "monitoring_miscalibration": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_moderate_degradation": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "monitoring_partial_labels": {
+        "numerator": 2,
+        "denominator": 10,
+        "rate": 0.2,
+        "wilson_95": [
+          0.05668215145437519,
+          0.5098375284633583
+        ]
+      },
+      "monitoring_performance_degradation": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "slice_composition_shift": {
+        "numerator": 9,
+        "denominator": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.5958499732047615,
+          0.9821237869049271
+        ]
+      },
+      "slice_hidden_failure": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      },
+      "slice_insufficient_support": {
+        "numerator": 2,
+        "denominator": 10,
+        "rate": 0.2,
+        "wilson_95": [
+          0.05668215145437519,
+          0.5098375284633583
+        ]
+      },
+      "slice_label_coverage_bias": {
+        "numerator": 1,
+        "denominator": 10,
+        "rate": 0.1,
+        "wilson_95": [
+          0.017876213095072868,
+          0.4041500267952385
+        ]
+      },
+      "small_sample": {
+        "numerator": 0,
+        "denominator": 10,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775327998628892
+        ]
+      },
+      "unseen_category": {
+        "numerator": 10,
+        "denominator": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7224672001371107,
+          0.9999999999999999
+        ]
+      }
+    },
+    "stable_rule_frequency": {
+      "slice_performance:overall_accuracy_gap:warning": 475,
+      "slice_performance:complement_accuracy_gap:warning": 160,
+      "calibration:mce:info": 36,
+      "slice_performance:error_contribution_share:warning": 5,
+      "model_performance:degraded_metric_count:warning": 5,
+      "model_performance:f1_score:warning": 4,
+      "model_performance:precision:warning": 3,
+      "model_performance:average_precision:warning": 4,
+      "model_performance:roc_auc:warning": 1,
+      "calibration:ece:warning": 2,
+      "slice_performance:overall_accuracy_gap:high": 2,
+      "slice_performance:accuracy_drop:high": 3,
+      "model_performance:mcc:warning": 2,
+      "model_performance:balanced_accuracy:warning": 1,
+      "model_performance:recall:warning": 3
+    },
+    "grouped_actionable_count": null
+  }
+}

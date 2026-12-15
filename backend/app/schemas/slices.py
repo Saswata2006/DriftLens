@@ -127,7 +127,16 @@ class SliceConfig(BaseModel):
     numerical_quantile_bins: int = Field(default=4, ge=2, le=20)
     max_categorical_cardinality: int = Field(default=20, ge=2, le=100)
     accuracy_degradation_threshold: float = Field(default=0.10, ge=0.0, le=1.0)
-    f1_degradation_threshold: float = Field(default=0.10, ge=0.0, le=1.0)
+    f1_degradation_threshold: float = Field(
+        default=0.10,
+        ge=0.0,
+        le=1.0,
+        deprecated=True,
+        description=(
+            "Deprecated compatibility field; accepted in old reports but does not trigger "
+            "slice alerts. Exploratory F1 changes need class-aware uncertainty evidence."
+        ),
+    )
     overall_gap_threshold: float = Field(default=0.05, ge=0.0, le=1.0)
     complement_gap_threshold: float = Field(default=0.05, ge=0.0, le=1.0)
     wilson_confidence_level: float = Field(default=0.95, gt=0.5, lt=1.0)
@@ -173,6 +182,7 @@ class SliceEvaluationResult(BaseModel):
     current_total_records: int
     reference_labeled_records: int
     current_labeled_records: int
+    current_labeled_population_share: float | None = None
     reference_label_coverage_pct: float
     current_label_coverage_pct: float
     population_shift: SlicePopulationShift
@@ -192,6 +202,7 @@ class SliceEvaluationResult(BaseModel):
     performance_comparison: PerformanceComparisonSummary | None = None
 
     overall_accuracy_gap: float | None = None
+    reference_overall_accuracy_gap: float | None = None
     complement_accuracy_gap: float | None = None
     overall_f1_gap: float | None = None
     complement_f1_gap: float | None = None

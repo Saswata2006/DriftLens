@@ -71,7 +71,9 @@ class SliceDebugger:
             user_slices=user_slices,
         )
 
-        # Compute overall current baseline once for gap and error-contribution calculations
+        # Compute both overall baselines once. Reference gaps distinguish a persistent
+        # weak segment from a newly widened segment gap.
+        overall_ref_perf, _ = evaluate_performance(reference_df, contract, m_cfg)
         overall_cur_perf, overall_cur_cm = evaluate_performance(current_df, contract, m_cfg)
         overall_acc = overall_cur_perf.accuracy
         overall_f1 = overall_cur_perf.f1_score
@@ -95,8 +97,10 @@ class SliceDebugger:
                 s_cfg,
                 m_cfg,
                 overall_cur_accuracy=overall_acc,
+                overall_ref_accuracy=overall_ref_perf.accuracy,
                 overall_cur_f1=overall_f1,
                 total_cur_errors=total_cur_errors,
+                overall_cur_labeled_records=overall_cur_perf.eligible_count,
                 run_within_slice_drift=run_drift,
                 drift_config=d_cfg,
             )

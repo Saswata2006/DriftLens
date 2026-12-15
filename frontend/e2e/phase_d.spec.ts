@@ -81,12 +81,20 @@ test.describe("DriftLens Phase D Historical Monitoring & Reliability Trends", ()
       page.locator('[data-testid="history-alert-chart"] .js-plotly-plot .main-svg').first()
     ).toBeVisible({ timeout: 10_000 });
 
-    // Verify table preserves flagship values, unlabeled Unavailable, and authoritative alerts (1 / 37 / 20 / 0)
+    // Verify the history table reports the current policy's authoritative counts.
     const runsTable = page.getByTestId("history-runs-table");
     await expect(runsTable.getByText(degraded.run_id)).toBeVisible();
     await expect(runsTable.getByText(unlabeled.run_id)).toBeVisible();
     await expect(runsTable.getByText("51.35%").first()).toBeVisible();
-    await expect(runsTable.getByText("1 / 37 / 20 / 0").first()).toBeVisible();
+    const degradedDetail = await request.get(
+      `${API_BASE}/api/v1/runs/${encodeURIComponent(degraded.run_id)}`
+    );
+    expect(degradedDetail.status()).toBe(200);
+    const degradedPayload = await degradedDetail.json();
+    const counts = degradedPayload.report.alert_summary.counts_by_severity;
+    const displayedCounts = `${counts.critical} / ${counts.high} / ${counts.warning} / ${counts.info}`;
+    await expect(runsTable.getByText(displayedCounts).first()).toBeVisible();
+    expect(degradedPayload.report.alert_summary.policy_version).toBe("evidence_v2");
     await expect(runsTable.getByText("Unavailable").first()).toBeVisible();
 
     // Capture Dark Overview & Panel Screenshots

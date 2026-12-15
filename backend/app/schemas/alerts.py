@@ -61,6 +61,7 @@ class AlertConfig(BaseModel):
     sparse_bin_min_count: int = Field(default=30, ge=1)
     min_input_drift_coverage: float = Field(default=0.5, ge=0.0, le=1.0)
     slice_min_error_contribution_alert: float = Field(default=0.25, ge=0.0, le=1.0)
+    slice_min_excess_error_contribution: float = Field(default=0.10, ge=0.0, le=1.0)
 
 
 class Alert(BaseModel):
@@ -87,6 +88,7 @@ class AlertSummary(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    policy_version: str = "legacy_v1"
     total_alerts: int
     counts_by_severity: dict[str, int]
     slice_alerts_truncated: bool = False

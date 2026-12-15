@@ -3,22 +3,73 @@
 from __future__ import annotations
 
 import hashlib
+import math
 
 from backend.app.schemas.alerts import Alert, AlertConfig, AlertSeverity, AlertType
 from backend.app.schemas.drift import DatasetDriftReport, DriftStatus
 from backend.app.schemas.monitoring import (
+    ConfusionMatrixResult,
     DegradationStatus,
     MetricStatus,
     ModelMonitoringReport,
 )
 from backend.app.schemas.quality import DataQualityReport
 from backend.app.schemas.slices import SliceAnalysisReport, SliceConfig, SliceSupportStatus
+from backend.engines.slicing.evaluator import wilson_confidence_interval
 
 
 def make_alert_id(alert_type: AlertType, entity: str, metric: str) -> str:
     """Generate a deterministic alert ID for deduplication."""
     raw = f"{alert_type.value}:{entity}:{metric}"
     return f"alert_{hashlib.sha256(raw.encode('utf-8')).hexdigest()[:12]}"
+
+
+def _accuracy_drop_supported(
+    reference: ConfusionMatrixResult | None,
+    current: ConfusionMatrixResult | None,
+) -> bool:
+    """Conservative independent-binomial accuracy evidence for alert severity."""
+    if reference is None or current is None:
+        return False
+    ref_ci = wilson_confidence_interval(reference.tp + reference.tn, reference.eligible_count)
+    cur_ci = wilson_confidence_interval(current.tp + current.tn, current.eligible_count)
+    return bool(ref_ci and cur_ci and cur_ci.upper < ref_ci.lower)
+
+
+def _f1_drop_supported(
+    reference: ConfusionMatrixResult | None,
+    current: ConfusionMatrixResult | None,
+) -> bool:
+    """Approximate independent F1 difference using the multinomial delta method."""
+    if reference is None or current is None:
+        return False
+
+    def estimate(cm: ConfusionMatrixResult) -> tuple[float, float] | None:
+        if min(cm.tp + cm.fn, cm.tn + cm.fp) < 10 or cm.eligible_count <= 0:
+            return None
+        tp, fp, fn = cm.tp, cm.fp, cm.fn
+        denominator = 2 * tp + fp + fn
+        if denominator == 0:
+            return None
+        value = 2 * tp / denominator
+        # Multinomial covariance of (TP, FP, FN) proportions divided by n.
+        p = [tp / cm.eligible_count, fp / cm.eligible_count, fn / cm.eligible_count]
+        gradient = [
+            2 * (p[1] + p[2]) / (2 * p[0] + p[1] + p[2]) ** 2,
+            -2 * p[0] / (2 * p[0] + p[1] + p[2]) ** 2,
+            -2 * p[0] / (2 * p[0] + p[1] + p[2]) ** 2,
+        ]
+        weighted = sum(g * q for g, q in zip(gradient, p, strict=True))
+        variance = (
+            sum(g * g * q for g, q in zip(gradient, p, strict=True)) - weighted * weighted
+        ) / cm.eligible_count
+        return value, max(0.0, variance)
+
+    ref = estimate(reference)
+    cur = estimate(current)
+    if ref is None or cur is None:
+        return False
+    return ref[0] - cur[0] > 1.959963984540054 * math.sqrt(ref[1] + cur[1])
 
 
 def evaluate_data_quality_alerts(
@@ -235,6 +286,14 @@ def evaluate_model_monitoring_alerts(
     # Performance & calibration comparison alerts
     comp = model_monitoring.performance_comparison
     if comp and comp.status == MetricStatus.AVAILABLE:
+        accuracy_evidence = _accuracy_drop_supported(
+            model_monitoring.reference_confusion_matrix,
+            model_monitoring.current_confusion_matrix,
+        )
+        f1_evidence = _f1_drop_supported(
+            model_monitoring.reference_confusion_matrix,
+            model_monitoring.current_confusion_matrix,
+        )
         for cw in comp.comparability_warnings:
             alerts.append(
                 Alert(
@@ -263,7 +322,11 @@ def evaluate_model_monitoring_alerts(
                         AlertType.MODEL_PERFORMANCE, "model", "multiple_metrics_degraded"
                     ),
                     alert_type=AlertType.MODEL_PERFORMANCE,
-                    severity=AlertSeverity.HIGH,
+                    severity=(
+                        AlertSeverity.HIGH
+                        if accuracy_evidence or f1_evidence
+                        else AlertSeverity.WARNING
+                    ),
                     affected_entity="model",
                     metric_name="degraded_metric_count",
                     observed_value=len(perf_degraded),
@@ -280,7 +343,11 @@ def evaluate_model_monitoring_alerts(
         for c in perf_degraded:
             sev = (
                 AlertSeverity.HIGH
-                if c.metric_name in ("accuracy", "f1_score", "roc_auc")
+                if (
+                    (c.metric_name == "accuracy" and accuracy_evidence)
+                    or (c.metric_name == "f1_score" and f1_evidence)
+                    or (c.metric_name == "roc_auc" and (accuracy_evidence or f1_evidence))
+                )
                 else AlertSeverity.WARNING
             )
             alerts.append(
@@ -440,6 +507,23 @@ def evaluate_slice_alerts(
         comp_gap = ev.complement_accuracy_gap
         cp = ev.current_performance
         rp = ev.reference_performance
+        ref_cm = ev.reference_confusion_matrix
+        cur_cm = ev.current_confusion_matrix
+        separated_accuracy = False
+        if ref_cm is not None and cur_cm is not None:
+            ref_interval = wilson_confidence_interval(
+                ref_cm.tp + ref_cm.tn,
+                ref_cm.eligible_count,
+                slice_config.wilson_confidence_level,
+            )
+            cur_interval = ev.wilson_accuracy or wilson_confidence_interval(
+                cur_cm.tp + cur_cm.tn,
+                cur_cm.eligible_count,
+                slice_config.wilson_confidence_level,
+            )
+            separated_accuracy = bool(
+                ref_interval and cur_interval and cur_interval.upper < ref_interval.lower
+            )
 
         if (
             acc_gap is not None
@@ -449,7 +533,15 @@ def evaluate_slice_alerts(
         ):
             sev = (
                 AlertSeverity.HIGH
-                if acc_gap <= -2.0 * slice_config.overall_gap_threshold
+                if (
+                    acc_gap <= -2.0 * slice_config.overall_gap_threshold
+                    and (
+                        ev.reference_overall_accuracy_gap is None
+                        or ev.reference_overall_accuracy_gap - acc_gap
+                        >= slice_config.overall_gap_threshold
+                    )
+                    and separated_accuracy
+                )
                 else AlertSeverity.WARNING
             )
             raw_slice_alerts.append(
@@ -506,6 +598,7 @@ def evaluate_slice_alerts(
             and cp.accuracy is not None
             and rp.accuracy is not None
             and (rp.accuracy - cp.accuracy) >= slice_config.accuracy_degradation_threshold
+            and separated_accuracy
         ):
             drop = rp.accuracy - cp.accuracy
             raw_slice_alerts.append(
@@ -529,9 +622,16 @@ def evaluate_slice_alerts(
                 )
             )
 
+        labeled_share = (
+            ev.current_labeled_population_share
+            if ev.current_labeled_population_share is not None
+            else ev.population_shift.current_share
+        )
         if (
             ev.error_contribution_share is not None
             and ev.error_contribution_share >= alert_config.slice_min_error_contribution_alert
+            and ev.error_contribution_share - labeled_share
+            >= alert_config.slice_min_excess_error_contribution
         ):
             raw_slice_alerts.append(
                 Alert(
@@ -546,7 +646,8 @@ def evaluate_slice_alerts(
                     threshold=alert_config.slice_min_error_contribution_alert,
                     evidence_summary=(
                         f"Slice '{name}' contributes "
-                        f"{ev.error_contribution_share:.1%} of batch errors."
+                        f"{ev.error_contribution_share:.1%} of batch errors "
+                        f"vs {labeled_share:.1%} of labeled records."
                     ),
                     sample_support=ev.current_labeled_records,
                     recommended_action=f"Review error concentration in slice '{name}'.",
