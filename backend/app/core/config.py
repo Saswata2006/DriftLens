@@ -33,5 +33,14 @@ class AppSettings:
             if origin.strip()
         ]
     )
+    allowed_hosts: list[str] = field(
+        default_factory=lambda: [
+            host.strip()
+            for host in os.getenv(
+                "DRIFTLENS_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]"
+            ).split(",")
+            if host.strip()
+        ]
+    )
     host: str = os.getenv("DRIFTLENS_HOST", "127.0.0.1")
     port: int = int(os.getenv("DRIFTLENS_PORT", "8000"))
