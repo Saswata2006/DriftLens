@@ -1,0 +1,364 @@
+{
+  "protocol": "docs/research/scientific-reliability-protocol.md",
+  "partition": "validation",
+  "python": "3.12.16",
+  "summary": {
+    "monitoring_partial_labels": {
+      "count": 5,
+      "statuses": {
+        "warning": 5
+      },
+      "mean_raw_alerts": 10.6,
+      "mean_seconds": 0.5934,
+      "alert_rules": {
+        "monitoring_availability:label_coverage_pct:warning": 5,
+        "slice_performance:complement_accuracy_gap:warning": 11,
+        "slice_performance:overall_accuracy_gap:warning": 31,
+        "calibration:mce:info": 4,
+        "slice_performance:error_contribution_share:warning": 1
+      }
+    },
+    "slice_label_coverage_bias": {
+      "count": 5,
+      "statuses": {
+        "warning": 4,
+        "action_required": 1
+      },
+      "mean_raw_alerts": 10.8,
+      "mean_seconds": 0.6212,
+      "alert_rules": {
+        "model_performance:degraded_metric_count:warning": 2,
+        "model_performance:f1_score:warning": 2,
+        "model_performance:recall:warning": 3,
+        "monitoring_availability:label_coverage_pct:warning": 5,
+        "monitoring_availability:slice_label_coverage_spread:warning": 5,
+        "slice_performance:complement_accuracy_gap:warning": 5,
+        "slice_performance:overall_accuracy_gap:warning": 23,
+        "calibration:mce:info": 2,
+        "model_performance:precision:warning": 1,
+        "model_performance:average_precision:warning": 2,
+        "slice_performance:error_contribution_share:warning": 2,
+        "model_performance:degraded_metric_count:high": 1,
+        "model_performance:f1_score:high": 1
+      }
+    }
+  },
+  "runs": [
+    {
+      "seed": 3800,
+      "scenario": "monitoring_partial_labels",
+      "reference_records": 5000,
+      "current_records": 5000,
+      "reference_sha256": "7bd3e2a38a1bf769233e842c32323e54bb152de3e2d0ee012e788b30956367c8",
+      "current_sha256": "419ce83a7f1e09c8686b2c2c2cc0b483bcf195b4e17f2cdc027af500e7afca52",
+      "status": "warning",
+      "raw_alert_count": 12,
+      "counts_by_severity": {
+        "info": 1,
+        "warning": 11,
+        "high": 0,
+        "critical": 0
+      },
+      "alert_rules": [
+        "monitoring_availability:label_coverage_pct:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "calibration:mce:info"
+      ],
+      "input_drifted_features": 0,
+      "supported_slices": 33,
+      "seconds": 0.7138
+    },
+    {
+      "seed": 3801,
+      "scenario": "monitoring_partial_labels",
+      "reference_records": 5000,
+      "current_records": 1000,
+      "reference_sha256": "92625087bc6b67866e19362320890070dfb575ba64dcd51b8630497e2ad26045",
+      "current_sha256": "94e5c157fda084d7f03fa95dd31a4787c225431e0d934ccf0183b4696ae84ea0",
+      "status": "warning",
+      "raw_alert_count": 9,
+      "counts_by_severity": {
+        "info": 1,
+        "warning": 8,
+        "high": 0,
+        "critical": 0
+      },
+      "alert_rules": [
+        "monitoring_availability:label_coverage_pct:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:error_contribution_share:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "calibration:mce:info"
+      ],
+      "input_drifted_features": 0,
+      "supported_slices": 29,
+      "seconds": 0.4918
+    },
+    {
+      "seed": 3802,
+      "scenario": "monitoring_partial_labels",
+      "reference_records": 5000,
+      "current_records": 2000,
+      "reference_sha256": "fa13f6f49637908f5aab90aae33c58594657bf4f7be841ff8049014cc5b538ad",
+      "current_sha256": "699e29ec27c33dd23381db5850ce99767cfc36c8be66c484143e725ef539d72d",
+      "status": "warning",
+      "raw_alert_count": 10,
+      "counts_by_severity": {
+        "info": 1,
+        "warning": 9,
+        "high": 0,
+        "critical": 0
+      },
+      "alert_rules": [
+        "monitoring_availability:label_coverage_pct:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "calibration:mce:info"
+      ],
+      "input_drifted_features": 0,
+      "supported_slices": 33,
+      "seconds": 0.5465
+    },
+    {
+      "seed": 3803,
+      "scenario": "monitoring_partial_labels",
+      "reference_records": 5000,
+      "current_records": 5000,
+      "reference_sha256": "2c22417344ef1ccc78c8e6aace7d9df4ef29ffd63ccaf031028f3c66b43c82e2",
+      "current_sha256": "104ccff5242dc5137531c890154420779081e8027c25a4503c3aedf70c238834",
+      "status": "warning",
+      "raw_alert_count": 9,
+      "counts_by_severity": {
+        "info": 0,
+        "warning": 9,
+        "high": 0,
+        "critical": 0
+      },
+      "alert_rules": [
+        "monitoring_availability:label_coverage_pct:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning"
+      ],
+      "input_drifted_features": 0,
+      "supported_slices": 33,
+      "seconds": 0.7061
+    },
+    {
+      "seed": 3804,
+      "scenario": "monitoring_partial_labels",
+      "reference_records": 5000,
+      "current_records": 1000,
+      "reference_sha256": "71cc36d84ad93e2e0a0a54ca6adcfc4fdd9a78c076c1e0ad161b14e5fb899ddc",
+      "current_sha256": "aee3ab1ed19f38ba45e2cebe8290fc75d9e74de748ea97ff3bb33efda9a74ef0",
+      "status": "warning",
+      "raw_alert_count": 13,
+      "counts_by_severity": {
+        "info": 1,
+        "warning": 12,
+        "high": 0,
+        "critical": 0
+      },
+      "alert_rules": [
+        "monitoring_availability:label_coverage_pct:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "calibration:mce:info"
+      ],
+      "input_drifted_features": 0,
+      "supported_slices": 30,
+      "seconds": 0.5088
+    },
+    {
+      "seed": 4600,
+      "scenario": "slice_label_coverage_bias",
+      "reference_records": 5000,
+      "current_records": 2000,
+      "reference_sha256": "879a50d96ff718763eb15c537555d675e9d3083bd756a7499abcb6e98075423c",
+      "current_sha256": "f44567a24ebebfe36a89c2e883e0c30bc41717dbc1fa21d2ba462c62c73a0095",
+      "status": "warning",
+      "raw_alert_count": 13,
+      "counts_by_severity": {
+        "info": 1,
+        "warning": 12,
+        "high": 0,
+        "critical": 0
+      },
+      "alert_rules": [
+        "model_performance:degraded_metric_count:warning",
+        "model_performance:f1_score:warning",
+        "model_performance:recall:warning",
+        "monitoring_availability:label_coverage_pct:warning",
+        "monitoring_availability:slice_label_coverage_spread:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:complement_accuracy_gap:warning",
+        "calibration:mce:info"
+      ],
+      "input_drifted_features": 0,
+      "supported_slices": 31,
+      "seconds": 0.5631
+    },
+    {
+      "seed": 4601,
+      "scenario": "slice_label_coverage_bias",
+      "reference_records": 5000,
+      "current_records": 5000,
+      "reference_sha256": "663137853158c7a3a90717d1ba4acad6faeffc3fd68538ba96b1d8733c2f8a7a",
+      "current_sha256": "a51b8cbf3d2f636696ff460339ef96e41ed903918001246c98462d67bf5f37bd",
+      "status": "warning",
+      "raw_alert_count": 6,
+      "counts_by_severity": {
+        "info": 0,
+        "warning": 6,
+        "high": 0,
+        "critical": 0
+      },
+      "alert_rules": [
+        "monitoring_availability:label_coverage_pct:warning",
+        "monitoring_availability:slice_label_coverage_spread:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:complement_accuracy_gap:warning"
+      ],
+      "input_drifted_features": 0,
+      "supported_slices": 33,
+      "seconds": 0.7403
+    },
+    {
+      "seed": 4602,
+      "scenario": "slice_label_coverage_bias",
+      "reference_records": 5000,
+      "current_records": 1000,
+      "reference_sha256": "7307a81614366d81993de3a295356b65e494ac3bda39f12ec2d216dbd81dcf97",
+      "current_sha256": "c3403b8a747442956a44cb7e07ce80a72271df36ff4fcb963402cf8dce4ae4d7",
+      "status": "warning",
+      "raw_alert_count": 13,
+      "counts_by_severity": {
+        "info": 0,
+        "warning": 13,
+        "high": 0,
+        "critical": 0
+      },
+      "alert_rules": [
+        "model_performance:degraded_metric_count:warning",
+        "model_performance:f1_score:warning",
+        "model_performance:precision:warning",
+        "model_performance:recall:warning",
+        "model_performance:average_precision:warning",
+        "monitoring_availability:label_coverage_pct:warning",
+        "monitoring_availability:slice_label_coverage_spread:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:error_contribution_share:warning",
+        "slice_performance:complement_accuracy_gap:warning"
+      ],
+      "input_drifted_features": 0,
+      "supported_slices": 31,
+      "seconds": 0.4946
+    },
+    {
+      "seed": 4603,
+      "scenario": "slice_label_coverage_bias",
+      "reference_records": 5000,
+      "current_records": 2000,
+      "reference_sha256": "9eb0dff23426b6f90156d8e731ef5cb0018fe341a56cdb8d04792c533f93c6ae",
+      "current_sha256": "e58d3005b7f256281762e94f78e8e568713e0468a5cfe9e7b49ef468d70fa739",
+      "status": "warning",
+      "raw_alert_count": 10,
+      "counts_by_severity": {
+        "info": 1,
+        "warning": 9,
+        "high": 0,
+        "critical": 0
+      },
+      "alert_rules": [
+        "model_performance:recall:warning",
+        "monitoring_availability:label_coverage_pct:warning",
+        "monitoring_availability:slice_label_coverage_spread:warning",
+        "slice_performance:error_contribution_share:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "calibration:mce:info"
+      ],
+      "input_drifted_features": 0,
+      "supported_slices": 31,
+      "seconds": 0.5618
+    },
+    {
+      "seed": 4604,
+      "scenario": "slice_label_coverage_bias",
+      "reference_records": 5000,
+      "current_records": 5000,
+      "reference_sha256": "b905c5beab71081cff4f4ae5a1f48354f1528aa81026cc018302ba2fd27eacd1",
+      "current_sha256": "b2cb6404912268b0bf10211fe2ad0646f4aef48a1dece4e09e12608102482763",
+      "status": "action_required",
+      "raw_alert_count": 12,
+      "counts_by_severity": {
+        "info": 0,
+        "warning": 10,
+        "high": 2,
+        "critical": 0
+      },
+      "alert_rules": [
+        "model_performance:degraded_metric_count:high",
+        "model_performance:f1_score:high",
+        "model_performance:average_precision:warning",
+        "monitoring_availability:label_coverage_pct:warning",
+        "monitoring_availability:slice_label_coverage_spread:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:overall_accuracy_gap:warning",
+        "slice_performance:complement_accuracy_gap:warning"
+      ],
+      "input_drifted_features": 0,
+      "supported_slices": 33,
+      "seconds": 0.7462
+    }
+  ]
+}

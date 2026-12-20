@@ -442,6 +442,7 @@ export const sliceEvaluationResultSchema = z.object({
   current_total_records: z.number().int(),
   reference_labeled_records: z.number().int(),
   current_labeled_records: z.number().int(),
+  current_labeled_population_share: z.number().nullable().optional(),
   reference_label_coverage_pct: z.number(),
   current_label_coverage_pct: z.number(),
   population_shift: slicePopulationShiftSchema,
@@ -458,6 +459,7 @@ export const sliceEvaluationResultSchema = z.object({
   current_silent_failures: silentFailureSummarySchema.nullable().optional(),
   performance_comparison: performanceComparisonSummarySchema.nullable().optional(),
   overall_accuracy_gap: z.number().nullable().optional(),
+  reference_overall_accuracy_gap: z.number().nullable().optional(),
   complement_accuracy_gap: z.number().nullable().optional(),
   overall_f1_gap: z.number().nullable().optional(),
   complement_f1_gap: z.number().nullable().optional(),
@@ -578,6 +580,7 @@ export const unifiedReportSchema = z.looseObject({
   }),
   slice_analysis: sliceAnalysisReportSchema.nullable().optional(),
   alert_summary: z.object({
+    policy_version: z.string().optional(),
     total_alerts: z.number().int(),
     counts_by_severity: z.record(z.string(), z.number().int()),
     slice_alerts_truncated: z.boolean().default(false),

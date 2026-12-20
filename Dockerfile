@@ -1,3 +1,21 @@
+FROM python:3.12-slim AS build
+
+ENV PYTHONDONTWRITEBYTECODE=1
+WORKDIR /app
+COPY pyproject.toml requirements.runtime.lock README.md ./
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/python -m pip install --no-cache-dir pip==26.3.1 \
+    && /opt/venv/bin/python -m pip install --no-cache-dir -r requirements.runtime.lock \
+    && /opt/venv/bin/python -m pip check
+COPY backend ./backend
+COPY ml ./ml
+COPY scripts ./scripts
+RUN /opt/venv/bin/python -m pip install --no-cache-dir --no-deps . \
+    && /opt/venv/bin/python scripts/generate_demo_data.py \
+    && mv data demo-data \
+    && /opt/venv/bin/python -m pip check \
+    && /opt/venv/bin/python -m pip uninstall -y pip setuptools wheel
+
 FROM python:3.12-slim
 
 RUN apt-get update \
@@ -7,6 +25,7 @@ RUN apt-get update \
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PATH=/opt/venv/bin:$PATH \
     DRIFTLENS_DB_PATH=/app/data/driftlens.duckdb \
     DRIFTLENS_DATA_DIR=/app/demo-data \
     DRIFTLENS_HOST=0.0.0.0 \
@@ -14,25 +33,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Create non-root user
-RUN useradd --create-home --shell /bin/bash driftlens
-
-COPY pyproject.toml requirements.runtime.lock README.md ./
-RUN python -m pip install --no-cache-dir pip==26.3.1 \
-    && python -m pip install --no-cache-dir -r requirements.runtime.lock \
-    && python -m pip check
-
-COPY backend ./backend
-COPY ml ./ml
-COPY scripts ./scripts
-
-RUN python -m pip install --no-cache-dir --no-deps . \
-    && python scripts/generate_demo_data.py \
-    && mv data demo-data \
-    && python -m pip uninstall -y setuptools \
-    && python -m pip check \
+RUN useradd --create-home --shell /bin/bash driftlens \
+    && python -m pip uninstall -y pip setuptools wheel \
     && mkdir -p /app/data /app/reports \
     && chown -R driftlens:driftlens /app
+
+COPY --from=build /opt/venv /opt/venv
+COPY --from=build /app/backend /app/backend
+COPY --from=build /app/ml /app/ml
+COPY --from=build /app/demo-data /app/demo-data
 
 USER driftlens
 

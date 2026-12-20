@@ -95,6 +95,7 @@ class AlertEngine:
             )
 
         return AlertSummary(
+            policy_version="evidence_v2",
             total_alerts=sum(counts.values()),
             counts_by_severity=counts,
             slice_alerts_truncated=truncated,

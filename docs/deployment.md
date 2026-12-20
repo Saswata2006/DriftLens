@@ -1,5 +1,7 @@
 # DriftLens local full-stack deployment
 
+Phase C image, startup, persistence, and CI measurements are in the [infrastructure verification report](infrastructure-phase-c.md). The strict image security gate remains blocked by high severity findings.
+
 ## 1. Local Development
 
 ```bash

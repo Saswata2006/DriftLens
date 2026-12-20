@@ -1,5 +1,7 @@
 # Container image security evidence
 
+The fresh Phase C scans and before/after image IDs, sizes, and finding counts are recorded in the [infrastructure verification report](../infrastructure-phase-c.md), with four `trivy-phase-c-*.json` reports in this directory. The [focused regression review](phase-c-regression-review.md) reconciles the A2 and Phase C high counts. The Phase C candidate remains blocked by the strict image gate.
+
 ## Phase A2 targeted remediation — 15 December 2026
 
 The [deduplicated assessment](high-advisory-assessment.md) reviews all **12 unique high advisories** across both images. Removing the optional `mount` package after simulated dependency checks removed its executable and **four high, one medium and one low finding occurrence per image**. The same 12 unique high advisory IDs remain because other affected packages are still present. The final [backend](trivy-backend.json) and [frontend](trivy-frontend.json) reports retain the strict release block. The preceding reports are preserved as [backend pre-A2](trivy-backend-pre-a2.json) and [frontend pre-A2](trivy-frontend-pre-a2.json). The exact setuptools attribution was resolved to pip's vendor SBOM; no exception was added. No final base distribution was changed.
