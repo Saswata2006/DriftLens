@@ -141,10 +141,10 @@ The last local **Trivy 0.77.0 ARM64 image scan**, recorded 15 December 2026, fou
 
 | Image | Critical | High | Medium | Low | Unknown |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Backend | 0 | **48** | 62 | 69 | 14 |
-| Frontend | 0 | **46** | 60 | 66 | 14 |
+| Backend | 0 | **44** | 61 | 68 | 14 |
+| Frontend | 0 | **42** | 59 | 65 | 14 |
 
-Most reported high OS findings had no listed fix at scan time. One backend setuptools finding remains a scanner/runtime-inventory discrepancy under investigation; it is not dismissed. The [scan reports and findings register](docs/security/container-scans.md) contain versions, CVEs, and review status. The strict release security gate remains **blocked**. Zero findings in the last npm audits do not clear container images.
+Most reported high OS findings had no listed fix at scan time. The backend setuptools finding traces to pip's vendor SBOM without a runtime setuptools distribution; it remains visible pending owner review. Removing the optional `mount` package eliminated four high finding occurrences per image, while all 12 unique high advisory IDs remain. The [scan reports](docs/security/container-scans.md) and [advisory assessment](docs/security/high-advisory-assessment.md) contain the evidence. The strict release security gate remains **blocked**. Zero findings in the last npm audits do not clear container images.
 
 This is a **local single-user** deployment. Authentication and multi-tenant isolation are absent; ports bind to localhost. DuckDB writes require one backend process. Labels are needed to confirm performance and failures. Synthetic experiments are not production validation, alert severities are investigation prompts, and report exports may retain sensitive aggregate or slice information. Do not expose this stack publicly without a separate security and deployment review.
 

@@ -1,5 +1,7 @@
 # DriftLens local full-stack deployment
 
+Phase C image, startup, persistence, and CI measurements are in the [infrastructure verification report](infrastructure-phase-c.md). The strict image security gate remains blocked by high severity findings.
+
 ## 1. Local Development
 
 ```bash
@@ -22,6 +24,7 @@ docker compose ps
 - **Persistent Volume**: the named `duckdb_data` volume persists `/app/data/driftlens.duckdb`; generated demo CSVs are baked separately into `/app/demo-data`.
 - **Local-only Ports**: frontend `127.0.0.1:3000:3000` and API `127.0.0.1:8000:8000`.
 - **Single Worker**: `--workers 1` is enforced for DuckDB write-lock safety.
+- **Defense in depth**: both services drop all Linux capabilities and enable `no-new-privileges`; the backend retains only the named DuckDB volume as persistent writable storage.
 
 Install Docker Desktop and Compose first. Both images use native ARM64 on Apple Silicon. Wait for both services to show `healthy`, then verify browser connectivity at http://127.0.0.1:3000. API health, readiness, and docs are at http://127.0.0.1:8000/health, http://127.0.0.1:8000/ready, and http://127.0.0.1:8000/docs. A successful build alone does not establish readiness.
 
