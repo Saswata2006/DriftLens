@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from backend.app.api.routes import demo, health, history, models, runs
@@ -134,6 +135,15 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     app.add_middleware(
         MaxRequestBodySizeMiddleware,
         max_body_bytes=cfg.max_request_body_bytes,
+    )
+    # Reject requests with an unexpected Host header. Without this, the API
+    # accepts any Host, which is the precondition for a DNS-rebinding attack:
+    # a malicious page can rebind its hostname to the loopback address and
+    # reach this local API same-origin, bypassing CORS. Added last so it runs
+    # outermost (Starlette applies middleware in reverse order of addition).
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=cfg.allowed_hosts,
     )
 
     register_exception_handlers(app)
