@@ -24,6 +24,7 @@ services:
       - /tmp:rw,nosuid,nodev,size=201326592
     mem_limit: 1536m
     cpus: 2.0
+    pids_limit: 256
     security_opt:
       - no-new-privileges:true
     healthcheck:
@@ -56,6 +57,7 @@ services:
       - /app/.next/cache:rw,nosuid,nodev,uid=1000,gid=1000,size=67108864
     mem_limit: 512m
     cpus: 1.0
+    pids_limit: 128
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped

@@ -48,10 +48,20 @@ For a live service, authenticate and call `POST /api/v1/ops/backups` with the se
 .venv/bin/python -m scripts.duckdb_backup restore /private/backup-root/<artifact> /private/recovery/restored.duckdb
 ```
 
-Run the CLI from the repository root. Restore first verifies all export checksums, imports into a temporary database, verifies model/run/alert row counts, checkpoints, and moves the database into a **new** destination path. It refuses an existing destination. Inspect restored models, runs, and reports in the isolated recovery location before any operator-directed cutover. Do not copy an active DuckDB file or overwrite a live volume.
+Run the CLI from the repository root. Restore first verifies all export checksums, imports into a temporary database, verifies model/run/alert row counts, checkpoints, and atomically publishes the database at a **new** destination path without replacing an existing file. Inspect restored models, runs, and reports in the isolated recovery location before any operator-directed cutover. Do not copy an active DuckDB file or overwrite a live volume.
 
 Retention is disabled by default (`DRIFTLENS_BACKUP_RETENTION_DAYS=0`). To identify verified artifacts older than a chosen period, run `python -m scripts.duckdb_backup prune /private/backup-root --retention-days 30`; this lists candidates only. Add `--confirm` only after operator review to delete those verified expired artifacts. No retention cleanup runs automatically. Store independent encrypted copies and test recovery regularly.
 
 ## Known limits
+
+### Phase D2 resource and recovery notes
+
+`DRIFTLENS_MAX_COLUMNS` (100), `DRIFTLENS_MAX_FIELD_SIZE_CHARS` (131072), `DRIFTLENS_MAX_CELLS` (2000000), and `DRIFTLENS_MAX_ESTIMATED_DATAFRAME_BYTES` (256 MiB) now apply to live CSV ingestion. The estimate is a preflight check, not a hard bound on pandas peak memory. Login and analysis rate-limit address maps cap at 4096 entries and deny a new address while all buckets are active. They reset on process restart.
+
+The backup endpoint is owner and CSRF protected. `DRIFTLENS_MAX_BACKUP_BYTES` defaults to 1 GiB; the offline CLI accepts `--max-bytes`. Export happens in a private pending directory. The artifact is verified and published only after completion; failure removes the pending directory. Restore publishes the verified database without replacing an existing destination, including one created concurrently. The SHA-256 manifest detects accidental corruption but is not an authenticity signature against an operator who can modify both data and manifest. Protect backup directories and independent copies accordingly. Retention is manual and disabled by default.
+
+For planned shutdown, run `docker compose stop frontend backend`. For restart, run `docker compose up -d`, then check `docker compose ps`, `GET /ready`, owner login, the model registry, and historical runs. For recovery, leave the original volume untouched, verify the selected backup, restore to a separate database path, start an isolated app against that path, and compare models, versions, runs, reports, alerts, and history before any separately authorized cutover. The potential data-loss boundary is the last verified completed backup: later writes are absent from it. See [the D2 operational gate](security/phase-d2-operational-gate.md) for controlled recovery times; no production RTO or RPO is promised.
+
+The authenticated operational metrics include process-local request, analysis, authentication, and backup outcome counters and current active runs. Public health and readiness remain status only. Generated synthetic CSV paths and uploaded CSV temp paths are omitted from application logs.
 
 Sessions and rate counters are process-local and reset on restart. Rate limits keyed by client address are appropriate for this loopback deployment but require trusted proxy configuration before any other topology. The backend hash is currently supplied through the process environment, visible to privileged host/Docker operators. Container memory bounds and CSV preflight reduce resource exposure but do not prove a hard peak for all analytical inputs. Image vulnerability findings remain unresolved and the strict CI gate remains enforced. No security clearance or public release readiness is claimed.

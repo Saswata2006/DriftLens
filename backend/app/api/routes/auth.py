@@ -22,6 +22,7 @@ def login(payload: LoginRequest, request: Request, response: Response) -> dict[s
     auth = request.app.state.auth
     client_ip = request.client.host if request.client else "unknown"
     if not auth.allow_login(client_ip):
+        request.app.state.metrics.authentication("rate_limited")
         logger.warning("Login rate limited")
         raise HTTPException(status_code=429, detail="Too many login attempts")
     if (
@@ -30,13 +31,16 @@ def login(payload: LoginRequest, request: Request, response: Response) -> dict[s
         or len(payload.username) > 128
         or len(payload.password) > 1024
     ):
+        request.app.state.metrics.authentication("failure")
         logger.warning("Login failed")
         raise HTTPException(status_code=401, detail="Invalid credentials")
     token = auth.authenticate(payload.username, payload.password, request.cookies.get(COOKIE_NAME))
     if token is None:
+        request.app.state.metrics.authentication("failure")
         logger.warning("Login failed")
         raise HTTPException(status_code=401, detail="Invalid credentials")
     logger.info("Login succeeded")
+    request.app.state.metrics.authentication("success")
     response.set_cookie(
         COOKIE_NAME,
         token,

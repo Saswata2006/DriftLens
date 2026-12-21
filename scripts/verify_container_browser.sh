@@ -52,6 +52,16 @@ export DRIFTLENS_OWNER_PASSWORD_HASH="$(
 )"
 "$docker_cli" compose -p "$project" up --no-build -d --wait --wait-timeout 180
 "$docker_cli" compose -p "$project" ps
+for service in backend frontend; do
+  container_id="$("$docker_cli" compose -p "$project" ps -q "$service")"
+  hardening="$("$docker_cli" inspect --format '{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.Memory}} {{.HostConfig.NanoCpus}} {{.HostConfig.PidsLimit}} {{.HostConfig.Privileged}}' "$container_id")"
+  echo "$service runtime: $hardening"
+  case "$service:$hardening" in
+    backend:"true 1610612736 2000000000 256 false"|frontend:"true 536870912 1000000000 128 false") ;;
+    *) echo "Unexpected $service runtime limits" >&2; exit 1 ;;
+  esac
+  test "$("$docker_cli" compose -p "$project" exec -T "$service" id -u)" != "0"
+done
 # The image generates synthetic CSVs during its build. Playwright also reads
 # those CSVs from the host checkout, where ignored data/ files do not exist in CI.
 fixture_stage="$(mktemp -d)"
@@ -71,3 +81,4 @@ done
     phase_a.spec.ts phase_b.spec.ts phase_c.spec.ts phase_d.spec.ts phase_e.spec.ts auth.spec.ts \
     --workers=1
 )
+python3 scripts/verify_d2_stack.py "$project"

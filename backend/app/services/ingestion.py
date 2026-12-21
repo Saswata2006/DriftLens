@@ -238,7 +238,6 @@ def load_csv(
         "Loaded CSV dataset",
         extra={
             "context": {
-                "path": str(file_path),
                 "rows": len(df),
                 "columns": len(df.columns),
                 "file_size_bytes": file_size,

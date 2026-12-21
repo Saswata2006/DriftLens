@@ -204,7 +204,7 @@ class MonitoringService:
             if (ref_bytes + cur_bytes) > self._settings.max_combined_upload_bytes:
                 raise FileSizeLimitError("Combined upload size exceeds configured limit.")
 
-            return await anyio.to_thread.run_sync(
+            result = await anyio.to_thread.run_sync(
                 lambda: self._run_and_persist(
                     model_id=version_rec.model_id,
                     version_id=version_rec.version_id,
@@ -219,6 +219,13 @@ class MonitoringService:
                     alert_config=alert_config,
                 )
             )
+            if self._metrics is not None:
+                self._metrics.analysis("success")
+            return result
+        except BaseException:
+            if self._metrics is not None:
+                self._metrics.analysis("failure")
+            raise
         finally:
             if ref_path is not None:
                 ref_path.unlink(missing_ok=True)
@@ -245,6 +252,10 @@ class MonitoringService:
         ing_cfg = IngestionConfig(
             max_file_size_bytes=self._settings.max_file_size_bytes,
             max_rows=self._settings.max_rows,
+            max_columns=self._settings.max_columns,
+            max_field_size_chars=self._settings.max_field_size_chars,
+            max_cells=self._settings.max_cells,
+            max_estimated_dataframe_bytes=self._settings.max_estimated_dataframe_bytes,
         )
         ref_df, cur_df = load_reference_and_current(
             ref_path,
@@ -353,7 +364,7 @@ class MonitoringService:
         try:
             ref_sha = _sha256_file(ref_path)
             cur_sha = _sha256_file(cur_path)
-            return await anyio.to_thread.run_sync(
+            result = await anyio.to_thread.run_sync(
                 lambda: self._run_and_persist(
                     model_id=resolved_model_id,
                     version_id=resolved_version_id,
@@ -364,6 +375,13 @@ class MonitoringService:
                     cur_sha=cur_sha,
                 )
             )
+            if self._metrics is not None:
+                self._metrics.analysis("success")
+            return result
+        except BaseException:
+            if self._metrics is not None:
+                self._metrics.analysis("failure")
+            raise
         finally:
             self._gate.release()
 

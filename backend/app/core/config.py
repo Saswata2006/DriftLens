@@ -56,6 +56,12 @@ class AppSettings:
         os.getenv("DRIFTLENS_MAX_REQUEST_BODY_BYTES", str(52 * 1024 * 1024))
     )
     max_rows: int = int(os.getenv("DRIFTLENS_MAX_ROWS", "250000"))
+    max_columns: int = int(os.getenv("DRIFTLENS_MAX_COLUMNS", "100"))
+    max_field_size_chars: int = int(os.getenv("DRIFTLENS_MAX_FIELD_SIZE_CHARS", "131072"))
+    max_cells: int = int(os.getenv("DRIFTLENS_MAX_CELLS", "2000000"))
+    max_estimated_dataframe_bytes: int = int(
+        os.getenv("DRIFTLENS_MAX_ESTIMATED_DATAFRAME_BYTES", str(256 * 1024 * 1024))
+    )
     max_concurrent_runs: int = int(os.getenv("DRIFTLENS_MAX_CONCURRENT_RUNS", "1"))
     cors_origins: list[str] = field(
         default_factory=lambda: [
@@ -89,3 +95,4 @@ class AppSettings:
     max_sessions: int = int(os.getenv("DRIFTLENS_MAX_SESSIONS", "16"))
     backup_dir: Path = Path(os.getenv("DRIFTLENS_BACKUP_DIR", "data/backups"))
     backup_retention_days: int = int(os.getenv("DRIFTLENS_BACKUP_RETENTION_DAYS", "0"))
+    max_backup_bytes: int = int(os.getenv("DRIFTLENS_MAX_BACKUP_BYTES", str(1024 * 1024 * 1024)))

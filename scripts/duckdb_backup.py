@@ -15,6 +15,7 @@ def main() -> None:
     backup = commands.add_parser("backup", help="Back up a stopped, offline database")
     backup.add_argument("database", type=Path)
     backup.add_argument("backup_root", type=Path)
+    backup.add_argument("--max-bytes", type=int, default=1024 * 1024 * 1024)
     verify = commands.add_parser("verify", help="Verify artifact checksums")
     verify.add_argument("artifact", type=Path)
     restore = commands.add_parser("restore", help="Restore to a new isolated database path")
@@ -30,7 +31,7 @@ def main() -> None:
             parser.error("Database does not exist")
         db = DatabaseManager(args.database)
         try:
-            print(create_backup(db, args.backup_root))
+            print(create_backup(db, args.backup_root, max_bytes=args.max_bytes))
         finally:
             db.close()
     elif args.command == "verify":

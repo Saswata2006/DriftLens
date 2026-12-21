@@ -19,5 +19,14 @@ def metrics(request: Request) -> dict:
 
 @router.post("/backups")
 def backup(request: Request) -> dict:
-    artifact = create_backup(request.app.state.db, request.app.state.settings.backup_dir)
+    try:
+        artifact = create_backup(
+            request.app.state.db,
+            request.app.state.settings.backup_dir,
+            max_bytes=request.app.state.settings.max_backup_bytes,
+        )
+    except Exception:
+        request.app.state.metrics.backup("failure")
+        raise
+    request.app.state.metrics.backup("success")
     return {"artifact": artifact.name}

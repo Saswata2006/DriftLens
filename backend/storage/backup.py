@@ -17,7 +17,7 @@ import duckdb
 from backend.storage.database import DatabaseManager
 
 TABLES = ("models", "model_versions", "monitoring_runs", "run_metrics", "run_alerts")
-BACKUP_NAME = re.compile(r"^\d{8}T\d{6}Z-[0-9a-f]{8}$")
+BACKUP_NAME = re.compile(r"^\d{8}T\d{6}Z-[0-9a-f]{16}$")
 
 
 def _sql_path(path: Path) -> str:
@@ -36,42 +36,71 @@ def _digest(path: Path) -> str:
     return digest.hexdigest()
 
 
-def create_backup(db: DatabaseManager, backup_root: Path) -> Path:
+def create_backup(
+    db: DatabaseManager, backup_root: Path, *, max_bytes: int = 1024 * 1024 * 1024
+) -> Path:
     """Export while holding the database manager lock, blocking concurrent writes."""
+    if max_bytes <= 0:
+        raise ValueError("Backup size limit must be positive")
+    if backup_root.is_symlink():
+        raise ValueError("Backup root must not be a symbolic link")
     backup_root.mkdir(mode=0o700, parents=True, exist_ok=True)
-    name = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(4)
+    backup_root.chmod(0o700)
+    name = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(8)
     target = backup_root / name
-    target.mkdir(mode=0o700)
+    staged = Path(tempfile.mkdtemp(prefix=".pending-", dir=backup_root))
     try:
         with db.read_connection() as conn:
             counts = _counts(conn)
-            conn.execute(f"EXPORT DATABASE {_sql_path(target / 'export')}")
-        files = sorted((target / "export").rglob("*"))
+            conn.execute(f"EXPORT DATABASE {_sql_path(staged / 'export')}")
+        files = sorted((staged / "export").rglob("*"))
+        if sum(path.stat().st_size for path in files if path.is_file()) > max_bytes:
+            raise ValueError("Backup exceeds configured size limit")
         checksums = {
-            str(path.relative_to(target)): _digest(path) for path in files if path.is_file()
+            str(path.relative_to(staged)): _digest(path) for path in files if path.is_file()
         }
         manifest = {
             "created_at": datetime.now(UTC).isoformat(),
             "counts": counts,
             "sha256": checksums,
         }
-        (target / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        (staged / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         for path in files:
             if path.is_file():
                 path.chmod(0o600)
             elif path.is_dir():
                 path.chmod(0o700)
-        (target / "manifest.json").chmod(0o600)
+        (staged / "manifest.json").chmod(0o600)
+        verify_backup(staged)
+        if target.exists() or target.is_symlink():
+            raise FileExistsError("Backup artifact name collision")
+        os.rename(staged, target)
         return target
-    except Exception:
-        # A failed export is left in place for operator inspection and is not a valid backup.
+    except BaseException:
+        shutil.rmtree(staged)
         raise
 
 
 def verify_backup(backup: Path) -> dict[str, int]:
     """Check manifest integrity and reject missing or altered export files."""
+    if backup.is_symlink() or not backup.is_dir():
+        raise ValueError("Backup artifact must be a directory")
+    if (backup / "manifest.json").is_symlink() or not (backup / "manifest.json").is_file():
+        raise ValueError("Backup manifest is missing or unsafe")
     manifest = json.loads((backup / "manifest.json").read_text())
     expected = manifest["sha256"]
+    if not isinstance(expected, dict) or any(
+        not isinstance(name, str)
+        or not name.startswith("export/")
+        or Path(name).is_absolute()
+        or ".." in Path(name).parts
+        or not isinstance(digest, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", digest)
+        for name, digest in expected.items()
+    ):
+        raise ValueError("Backup manifest contains unsafe paths or hashes")
+    if any(path.is_symlink() for path in (backup / "export").rglob("*")):
+        raise ValueError("Backup contains a symbolic link")
     actual = {
         str(path.relative_to(backup)): _digest(path)
         for path in (backup / "export").rglob("*")
@@ -101,7 +130,9 @@ def restore_backup(backup: Path, destination: Path) -> dict[str, int]:
             conn.close()
         if destination.exists():
             raise FileExistsError(f"Restore destination already exists: {destination}")
-        os.rename(staged, destination)
+        # A hard link publishes the verified file atomically without replacing a
+        # destination created concurrently. The staged file is then cleaned up.
+        os.link(staged, destination)
     return actual
 
 

@@ -11,6 +11,8 @@ class OperationalMetrics:
         self._lock = threading.Lock()
         self._requests: Counter[tuple[str, str, int]] = Counter()
         self._analyses: Counter[str] = Counter()
+        self._backups: Counter[str] = Counter()
+        self._auth: Counter[str] = Counter()
 
     def request(self, endpoint: str, method: str, status: int) -> None:
         with self._lock:
@@ -20,6 +22,14 @@ class OperationalMetrics:
         with self._lock:
             self._analyses[outcome] += 1
 
+    def backup(self, outcome: str) -> None:
+        with self._lock:
+            self._backups[outcome] += 1
+
+    def authentication(self, outcome: str) -> None:
+        with self._lock:
+            self._auth[outcome] += 1
+
     def snapshot(self, active_runs: int, database_ready: bool) -> dict:
         with self._lock:
             return {
@@ -28,6 +38,8 @@ class OperationalMetrics:
                     for (route, method, status), count in sorted(self._requests.items())
                 ],
                 "analysis_outcomes": dict(self._analyses),
+                "backup_outcomes": dict(self._backups),
+                "authentication_outcomes": dict(self._auth),
                 "active_monitoring_runs": active_runs,
                 "database_ready": database_ready,
             }

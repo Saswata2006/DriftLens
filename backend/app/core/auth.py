@@ -14,6 +14,7 @@ from pwdlib import PasswordHash
 from backend.app.core.config import AppSettings
 
 COOKIE_NAME = "driftlens_session"
+MAX_RATE_LIMIT_ADDRESSES = 4096
 _password_hash = PasswordHash.recommended()
 
 
@@ -49,6 +50,8 @@ class AuthManager:
     def allow_login(self, client_ip: str) -> bool:
         now = time.monotonic()
         with self._lock:
+            if not self._admit_address(self._attempts, client_ip, now):
+                return False
             attempts = self._attempts[client_ip]
             while attempts and attempts[0] <= now - 60:
                 attempts.popleft()
@@ -102,6 +105,8 @@ class AuthManager:
     def allow_expensive(self, client_ip: str) -> bool:
         now = time.monotonic()
         with self._lock:
+            if not self._admit_address(self._expensive, client_ip, now):
+                return False
             attempts = self._expensive[client_ip]
             while attempts and attempts[0] <= now - 60:
                 attempts.popleft()
@@ -109,6 +114,19 @@ class AuthManager:
                 return False
             attempts.append(now)
             return True
+
+    @staticmethod
+    def _admit_address(buckets: dict[str, deque[float]], address: str, now: float) -> bool:
+        if address in buckets:
+            return True
+        if len(buckets) < MAX_RATE_LIMIT_ADDRESSES:
+            return True
+        for key, attempts in list(buckets.items()):
+            while attempts and attempts[0] <= now - 60:
+                attempts.popleft()
+            if not attempts:
+                del buckets[key]
+        return len(buckets) < MAX_RATE_LIMIT_ADDRESSES
 
     def session(self, token: str | None) -> Session | None:
         if not token:
