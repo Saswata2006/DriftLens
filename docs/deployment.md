@@ -12,7 +12,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.lock
 python -m pip install --no-deps -e .
 python scripts/generate_demo_data.py
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1
+uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
 ```
 
 ## 2. Docker & Docker Compose

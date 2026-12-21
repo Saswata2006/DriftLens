@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import logging
 import os
+import traceback
 from pathlib import Path
 
+import pandas as pd
+import pytest
 from backend.app.api.routes.auth import logger as auth_logger
 from backend.app.core.config import AppSettings
 from backend.app.main import create_app
@@ -76,4 +79,64 @@ def test_dataset_paths_and_contents_are_not_logged(tmp_path: Path) -> None:
         assert "private-cell-marker" not in serialized
     finally:
         ingestion_logger.removeHandler(capture)
+        simulator_logger.removeHandler(capture)
+
+
+def test_synthetic_dataset_write_failure_does_not_log_private_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    capture = _Capture()
+    simulator_logger.addHandler(capture)
+    private_root = tmp_path / "private-write-location"
+
+    def fail_csv(_: pd.DataFrame, destination: Path, **__: object) -> None:
+        raise OSError(f"cannot write {destination}: private-cell-marker")
+
+    monkeypatch.setattr(pd.DataFrame, "to_csv", fail_csv)
+    try:
+        with pytest.raises(RuntimeError, match="Synthetic scenario dataset write failed") as error:
+            generate_all_scenarios(private_root)
+        logged = "\n".join(
+            record.getMessage() + repr(getattr(record, "context", {})) for record in capture.records
+        )
+        assert "Synthetic scenario dataset write failed" in logged
+        assert "OSError" in logged
+        assert "reference" in logged
+        assert "private-write-location" not in logged
+        assert "private-cell-marker" not in logged
+        rendered = "".join(traceback.format_exception(error.value))
+        assert "private-write-location" not in rendered
+        assert "private-cell-marker" not in rendered
+    finally:
+        simulator_logger.removeHandler(capture)
+
+
+def test_synthetic_manifest_write_failure_does_not_log_private_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    capture = _Capture()
+    simulator_logger.addHandler(capture)
+    private_root = tmp_path / "private-manifest-location"
+    original_write_text = Path.write_text
+
+    def fail_manifest(path: Path, data: str, **kwargs: object) -> int:
+        if path.name == "scenario_manifest.json":
+            raise OSError(f"cannot write {path}: private-cell-marker")
+        return original_write_text(path, data, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", fail_manifest)
+    try:
+        with pytest.raises(RuntimeError, match="Synthetic scenario manifest write failed") as error:
+            generate_all_scenarios(private_root)
+        logged = "\n".join(
+            record.getMessage() + repr(getattr(record, "context", {})) for record in capture.records
+        )
+        assert "Synthetic scenario manifest write failed" in logged
+        assert "OSError" in logged
+        assert "private-manifest-location" not in logged
+        assert "private-cell-marker" not in logged
+        rendered = "".join(traceback.format_exception(error.value))
+        assert "private-manifest-location" not in rendered
+        assert "private-cell-marker" not in rendered
+    finally:
         simulator_logger.removeHandler(capture)
