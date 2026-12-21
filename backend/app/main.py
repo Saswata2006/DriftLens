@@ -2,17 +2,23 @@
 
 from __future__ import annotations
 
+import secrets
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from backend.app.api.routes import demo, health, history, models, runs
-from backend.app.core.config import AppSettings
+from backend.app.api.routes import auth, demo, health, history, models, ops, runs
+from backend.app.core.auth import COOKIE_NAME, AuthManager
+from backend.app.core.config import AppSettings, validate_cors_origins
 from backend.app.core.errors import error_envelope, register_exception_handlers
+from backend.app.core.logging import get_logger
+from backend.app.core.metrics import OperationalMetrics
+from backend.app.core.trusted_host import StrictTrustedHostMiddleware, validate_allowed_hosts
 from backend.app.services.history_service import HistoryService
 from backend.app.services.model_service import ModelService
 from backend.app.services.monitoring_service import MonitoringService, RunConcurrencyGate
@@ -87,9 +93,14 @@ class MaxRequestBodySizeMiddleware:
 def create_app(settings: AppSettings | None = None) -> FastAPI:
     """Create and configure the DriftLens FastAPI application."""
     cfg = settings or AppSettings()
+    allowed_hosts = validate_allowed_hosts(cfg.allowed_hosts)
+    cors_origins = validate_cors_origins(cfg.cors_origins)
+    logger = get_logger("driftlens.http")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.auth = AuthManager(cfg)
+        app.state.metrics = OperationalMetrics()
         db = DatabaseManager(cfg.db_path)
         apply_migrations(db)
         model_repo = ModelRepository(db)
@@ -107,6 +118,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             run_repo=run_repo,
             settings=cfg,
             gate=gate,
+            metrics=app.state.metrics,
         )
         app.state.history_service = HistoryService(db, model_repo)
         try:
@@ -126,10 +138,10 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=cfg.cors_origins,
-        allow_credentials=False,
+        allow_origins=cors_origins,
+        allow_credentials=True,
         allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Content-Type", "X-CSRF-Token"],
     )
     app.add_middleware(
         MaxRequestBodySizeMiddleware,
@@ -137,7 +149,85 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     )
 
     register_exception_handlers(app)
+
+    @app.middleware("http")
+    async def owner_access(request: Request, call_next):
+        started = time.perf_counter()
+        request_id = secrets.token_hex(12)
+        path = request.url.path
+        public = request.method == "OPTIONS" or path in {"/health", "/ready", "/auth/login"}
+        status = 500
+        try:
+            origin = request.headers.get("origin")
+            if origin and origin not in cors_origins:
+                response = JSONResponse(
+                    status_code=403, content=error_envelope("forbidden", "Forbidden")
+                )
+            elif public:
+                response = await call_next(request)
+            else:
+                session = request.app.state.auth.session(request.cookies.get(COOKIE_NAME))
+                if session is None:
+                    response = JSONResponse(
+                        status_code=401,
+                        content=error_envelope("unauthorized", "Authentication required"),
+                    )
+                elif request.method not in {
+                    "GET",
+                    "HEAD",
+                    "OPTIONS",
+                } and not secrets.compare_digest(
+                    request.headers.get("x-csrf-token", ""), session.csrf_token
+                ):
+                    response = JSONResponse(
+                        status_code=403,
+                        content=error_envelope("csrf_failed", "CSRF token required"),
+                    )
+                else:
+                    request.state.owner_session = session
+                    if (
+                        request.method == "POST"
+                        and path in {"/api/v1/runs", "/api/v1/demo/runs"}
+                        and not request.app.state.auth.allow_expensive(
+                            request.client.host if request.client else "unknown"
+                        )
+                    ):
+                        response = JSONResponse(
+                            status_code=429,
+                            content=error_envelope("rate_limited", "Request limit exceeded"),
+                        )
+                    else:
+                        response = await call_next(request)
+            status = response.status_code
+            response.headers["X-Request-ID"] = request_id
+            return response
+        finally:
+            route = request.scope.get("route")
+            endpoint = getattr(route, "path", "blocked")
+            if hasattr(request.app.state, "metrics"):
+                request.app.state.metrics.request(endpoint, request.method, status)
+            logger.info(
+                "HTTP request",
+                extra={
+                    "context": {
+                        "request_id": request_id,
+                        "endpoint": endpoint,
+                        "method": request.method,
+                        "status": status,
+                        "duration_ms": round((time.perf_counter() - started) * 1000, 2),
+                    }
+                },
+            )
+
+    app.add_middleware(
+        StrictTrustedHostMiddleware,
+        allowed_hosts=allowed_hosts,
+        www_redirect=False,
+    )
+
     app.include_router(health.router)
+    app.include_router(auth.router)
+    app.include_router(ops.router)
     app.include_router(models.router)
     app.include_router(runs.router)
     app.include_router(history.router)

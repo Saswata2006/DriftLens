@@ -26,6 +26,7 @@ from backend.app.core.exceptions import (
     FileSizeLimitError,
     ResourceNotFoundError,
 )
+from backend.app.core.metrics import OperationalMetrics
 from backend.app.schemas.alerts import AlertConfig, OverallMonitoringStatus
 from backend.app.schemas.api import (
     DemoScenarioInfo,
@@ -151,7 +152,7 @@ async def _stream_upload_to_temp(
                 hasher.update(chunk)
                 tmp.write(chunk)
             tmp.flush()
-    except Exception:
+    except BaseException:
         if tmp_path is not None:
             tmp_path.unlink(missing_ok=True)
         raise
@@ -169,11 +170,13 @@ class MonitoringService:
         run_repo: RunRepository,
         settings: AppSettings,
         gate: RunConcurrencyGate,
+        metrics: OperationalMetrics | None = None,
     ) -> None:
         self._model_repo = model_repo
         self._run_repo = run_repo
         self._settings = settings
         self._gate = gate
+        self._metrics = metrics
 
     async def execute_upload_run(
         self,
@@ -191,12 +194,13 @@ class MonitoringService:
         ref_path: Path | None = None
         cur_path: Path | None = None
         try:
-            ref_path, ref_sha, ref_bytes = await _stream_upload_to_temp(
-                reference_file, max_file_bytes=self._settings.max_file_size_bytes
-            )
-            cur_path, cur_sha, cur_bytes = await _stream_upload_to_temp(
-                current_file, max_file_bytes=self._settings.max_file_size_bytes
-            )
+            with anyio.fail_after(self._settings.upload_timeout_seconds):
+                ref_path, ref_sha, ref_bytes = await _stream_upload_to_temp(
+                    reference_file, max_file_bytes=self._settings.max_file_size_bytes
+                )
+                cur_path, cur_sha, cur_bytes = await _stream_upload_to_temp(
+                    current_file, max_file_bytes=self._settings.max_file_size_bytes
+                )
             if (ref_bytes + cur_bytes) > self._settings.max_combined_upload_bytes:
                 raise FileSizeLimitError("Combined upload size exceeds configured limit.")
 
@@ -277,6 +281,8 @@ class MonitoringService:
             current_fingerprint=cur_sha,
             duration_ms=duration_ms,
         )
+        if self._metrics is not None:
+            self._metrics.analysis(str(report.overall_status.value))
         return _to_run_detail(rec)
 
     def list_demo_scenarios(self) -> list[DemoScenarioInfo]:

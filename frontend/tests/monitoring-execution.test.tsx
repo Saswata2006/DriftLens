@@ -140,6 +140,9 @@ describe("Monitoring Run Execution (Demo & CSV Upload)", () => {
       "fetch",
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.endsWith("/api/v1/demo/scenarios")) {
           return new Response(
             JSON.stringify({
@@ -210,6 +213,9 @@ describe("Monitoring Run Execution (Demo & CSV Upload)", () => {
       "fetch",
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.endsWith("/api/v1/demo/scenarios")) {
           return new Response(JSON.stringify({ scenarios: [] }), { status: 200 });
         }

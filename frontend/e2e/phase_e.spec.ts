@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { csrfHeaders } from "./auth-utils";
 
 const SCREENSHOT_DIR = path.resolve(__dirname, "../../docs/screenshots/phase_e");
 const MATRIX_DIR = path.resolve(__dirname, "../test-results/phase_e_matrix");
@@ -26,6 +27,7 @@ async function runDemoViaApi(
   scenarioName: string
 ): Promise<string> {
   const res = await request.post(`${API_BASE}/api/v1/demo/runs`, {
+    headers: await csrfHeaders(request, API_BASE),
     data: { scenario_name: scenarioName },
   });
   expect(res.status()).toBe(201);

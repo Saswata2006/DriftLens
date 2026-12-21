@@ -46,6 +46,9 @@ describe("Application shell, theme switching, and empty overview", () => {
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.endsWith("/health")) {
           return new Response(JSON.stringify({ status: "ok", service: "driftlens-api" }), { status: 200 });
         }

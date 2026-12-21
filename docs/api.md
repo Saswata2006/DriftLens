@@ -1,8 +1,18 @@
 # DriftLens REST API (Day 5)
 
+## Phase D authentication contract
+
+All analytical, operational, documentation, and OpenAPI endpoints require a valid owner session. Only `GET /health`, `GET /ready`, and `POST /auth/login` are public. `POST /auth/login` accepts owner username/password and sets an opaque HttpOnly session cookie; `GET /auth/session` returns the CSRF token for an authenticated session; `POST /auth/logout` invalidates it. Unsafe requests require `X-CSRF-Token` and an allowed Origin when an Origin is present. Direct API clients must log in, retain the cookie, obtain the CSRF token, and send it on writes. Login and analysis submission have per-client limits. `GET /api/v1/ops/metrics` returns bounded operational counters and readiness; `POST /api/v1/ops/backups` creates a consistent backup in the configured backup directory. Neither endpoint is public. API credentials are never placed in `NEXT_PUBLIC_*` variables.
+
+Login rotates a supplied prior session token; logout and process restart revoke sessions. The session endpoint sends `Cache-Control: no-store`. Invalid usernames and passwords use the same generic response. Malformed Argon2id hashes and unsafe cookie or CORS configuration fail closed at startup. OpenAPI access requires authentication and cannot be used as an authorization bypass.
+
+Before route handling, the backend rejects Host headers outside the exact local allowlist with `400`. Defaults are `localhost`, `127.0.0.1`, and `[::1]`; Compose also permits the internal service name `backend`. Invalid, duplicated, or out-of-range Host headers are rejected. `DRIFTLENS_ALLOWED_HOSTS` cannot contain wildcards or arbitrary domains. See the [operations runbook](operations-phase-d.md).
+
+The older endpoint table below predates authentication; its business response codes remain in addition to `401`, `403`, and `429` where applicable.
+
 DriftLens exposes a single-process FastAPI REST API (`backend/app/main.py`) with OpenAPI documentation at `/docs`.
 
-> **Security & Deployment Notice**: Authentication and multi-tenant isolation are out of scope for V1. Do **not** expose this API publicly without adding authentication, TLS termination, and network access controls.
+> **Security & Deployment Notice**: This branch adds single-owner authentication for local use. Multi-tenant isolation, public TLS termination, and security clearance remain out of scope. Do not expose this API publicly.
 
 ---
 
@@ -11,7 +21,7 @@ DriftLens exposes a single-process FastAPI REST API (`backend/app/main.py`) with
 | Method | Path | Status Codes | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/health` | `200` | Liveness check. |
-| `GET` | `/ready` | `200`, `503` | Database ping & concurrency gate status. |
+| `GET` | `/ready` | `200`, `503` | Minimal readiness status after the database check. |
 | `POST` | `/api/v1/models` | `201`, `409`, `422` | Register a monitoring model. |
 | `GET` | `/api/v1/models` | `200` | Paginated model list (`limit`, `offset`, `sort_by`, `sort_order`). |
 | `GET` | `/api/v1/models/{model_id}` | `200`, `404` | Model metadata and registered versions. |

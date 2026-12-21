@@ -157,6 +157,9 @@ describe("Phase E QA: Accessibility, Custom Threshold Rendering, and Failure/Rec
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.endsWith("/health")) {
           return new Response(JSON.stringify({ status: "ok", service: "driftlens-api" }), {
             status: 200,
@@ -264,6 +267,9 @@ describe("Phase E QA: Accessibility, Custom Threshold Rendering, and Failure/Rec
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.includes("/api/v1/runs/run_hc_85")) {
           return new Response(JSON.stringify(buildCustomThresholdRun("run_hc_85", 0.85)), {
             status: 200,
@@ -319,6 +325,9 @@ describe("Phase E QA: Accessibility, Custom Threshold Rendering, and Failure/Rec
       "fetch",
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.endsWith("/api/v1/demo/scenarios")) {
           return new Response(
             JSON.stringify({
@@ -379,6 +388,9 @@ describe("Phase E QA: Accessibility, Custom Threshold Rendering, and Failure/Rec
       "fetch",
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.includes("/api/v1/runs/missing_run_id")) {
           return new Response(
             JSON.stringify({

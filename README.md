@@ -2,6 +2,8 @@
 
 # DriftLens
 
+> **Phase D working branch:** Single-owner login, protected API and dashboard routes, operational metrics, and DuckDB backup/recovery are under verification. The strict image vulnerability gate remains blocked. See the [local operations runbook](docs/operations-phase-d.md) before starting this branch; the older quick-start and quality figures below describe the earlier baseline.
+
 **A batch-oriented diagnostic workspace for tabular binary classification.** DriftLens accepts reference and current CSV datasets with features and model outputs, plus ground-truth labels when available. It checks data quality, statistical input and output drift, classification performance, high-confidence errors, population slices, probability calibration, historical reliability, and evidence-based alerts.
 
 It evaluates supplied predictions; it does not train, host, or automatically retrain models. The included loan-default experiments are entirely synthetic.

@@ -11,6 +11,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  if (pathname === "/login") {
+    return <main id="main-content" className="min-h-screen bg-[var(--bg-app)]">{children}</main>;
+  }
+
   return (
     <div className="min-h-screen w-full flex bg-[var(--bg-app)] text-[var(--text-primary)] overflow-x-hidden">
       <a

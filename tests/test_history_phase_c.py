@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -18,6 +19,20 @@ from backend.storage.migrations import apply_migrations
 from backend.storage.repositories.models import ModelRepository
 from backend.storage.repositories.runs import RunRepository
 from fastapi.testclient import TestClient
+
+
+def _login(client: TestClient) -> None:
+    response = client.post(
+        "/auth/login",
+        json={
+            "username": os.environ["DRIFTLENS_OWNER_USERNAME"],
+            "password": os.environ["_DRIFTLENS_TEST_PASSWORD"],
+        },
+    )
+    assert response.status_code == 200
+    session = client.get("/auth/session")
+    assert session.status_code == 200
+    client.headers["X-CSRF-Token"] = session.json()["csrf_token"]
 
 
 def _contract() -> DataContract:
@@ -107,7 +122,8 @@ def test_history_endpoint_and_restart_persistence(tmp_path: Path) -> None:
         data_dir=tmp_path / "data",
     )
     app1 = create_app(settings)
-    with TestClient(app1) as c1:
+    with TestClient(app1, base_url="http://localhost") as c1:
+        _login(c1)
         res = c1.post(
             "/api/v1/demo/runs",
             json={"scenario_name": "slice_hidden_failure", "model_id": "mdl_r"},
@@ -117,7 +133,8 @@ def test_history_endpoint_and_restart_persistence(tmp_path: Path) -> None:
 
     # Restart app pointing to same DuckDB file
     app2 = create_app(settings)
-    with TestClient(app2) as c2:
+    with TestClient(app2, base_url="http://localhost") as c2:
+        _login(c2)
         loaded = c2.get(f"/api/v1/runs/{run_id}")
         assert loaded.status_code == 200
         h_resp = c2.get("/api/v1/models/mdl_r/history")

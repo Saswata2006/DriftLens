@@ -1,5 +1,7 @@
 # DriftLens local full-stack deployment
 
+> Phase D setup and recovery instructions are in the [operations runbook](operations-phase-d.md). Owner authentication is mandatory on this branch; the legacy commands below require the environment setup described there. The strict image security gate remains blocked.
+
 Phase C image, startup, persistence, and CI measurements are in the [infrastructure verification report](infrastructure-phase-c.md). The strict image security gate remains blocked by high severity findings.
 
 ## 1. Local Development
@@ -42,7 +44,7 @@ docker compose down
 
 For port conflicts, identify the listener with `lsof -nP -iTCP:3000 -iTCP:8000 -sTCP:LISTEN` and select another published port. For browser CORS failures, verify the browser origin, build-time API URL, `/ready`, and `DRIFTLENS_CORS_ORIGINS`.
 
-The existing limits remain: 25 MiB per upload, 50 MiB combined uploads, 52 MiB request body, 250,000 rows, and one concurrent run. Do not run multiple backend workers or writing replicas. This deployment is local-only; it has no public authentication or TLS. See [security scan results](security/container-scans.md) for the current image findings; `npm audit` alone is not an image assessment.
+The existing limits remain: 25 MiB per upload, 50 MiB combined uploads, 52 MiB request body, 250,000 rows, and one concurrent run. Do not run multiple backend workers or writing replicas. This deployment is local-only, with single-owner authentication and no TLS termination. See [security scan results](security/container-scans.md) for image findings; `npm audit` alone is not an image assessment.
 
 ## Production dependency lock and browser verification
 

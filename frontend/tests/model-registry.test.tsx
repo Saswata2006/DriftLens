@@ -79,6 +79,9 @@ describe("Model Registry & DataContract validation", () => {
       "fetch",
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.includes("/api/v1/models") && (!init?.method || init.method === "GET")) {
           if (url.includes("/api/v1/models/")) {
             return new Response(
@@ -156,6 +159,9 @@ describe("Model Registry & DataContract validation", () => {
       "fetch",
       vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.endsWith("/api/v1/models") && init?.method === "POST") {
           postCallCount += 1;
           return new Promise<Response>((resolve) => {

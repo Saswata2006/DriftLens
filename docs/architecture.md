@@ -1,5 +1,9 @@
 # DriftLens Architecture
 
+## Phase D operational path
+
+The local-first deployment uses one FastAPI worker and DuckDB writer. An Argon2 owner hash is supplied outside Git. FastAPI stores opaque, expiring sessions in process memory and sends a HttpOnly cookie; unsafe requests require a CSRF token and allowed browser origin. Next.js proxy checks the backend session before serving dashboard routes. The health and readiness endpoints expose only status; operational metrics and backup creation require the owner session. Uploaded CSVs are bounded and removed after analysis; reports remain sanitized. DuckDB exports occur under the connection lock, and restoration imports into a new isolated database path. See [operations](operations-phase-d.md) for lifecycle and retention details.
+
 This document describes the planned modular architecture of **DriftLens — ML Observability & Model Drift Debugger** and clearly separates what is implemented in Day 1 from future milestones.
 
 ## 1. Separation of Concerns

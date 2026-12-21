@@ -69,9 +69,9 @@ export function useApiConnectivity(): ApiConnectivityInfo {
   if (readinessQuery.data) {
     return {
       state: "connected",
-      databaseStatus: readinessQuery.data.database,
-      activeRuns: readinessQuery.data.active_runs,
-      maxConcurrentRuns: readinessQuery.data.max_concurrent_runs,
+      databaseStatus: "ready",
+      activeRuns: null,
+      maxConcurrentRuns: null,
       errorMessage: null,
     };
   }
