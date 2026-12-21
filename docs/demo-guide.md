@@ -6,19 +6,19 @@
 
 ## Start the local stack
 
-From the repository root with Docker Desktop running and ports 3000/8000 free:
+Use the unmerged `feat/production-hardening` branch with Docker Desktop running and ports 3000/8000 free. From a clone, run `git switch feat/production-hardening`, then [initialize the owner](operations-phase-d.md#authentication-and-startup). The required Python 3.12 lock install, Argon2 hash generation, and Compose startup commands are in that runbook. After setting the owner environment variables:
 
 ```bash
 docker compose up --build -d
 docker compose ps
 ```
 
-Wait until both services are healthy. Open <http://127.0.0.1:3000>; API health and readiness are <http://127.0.0.1:8000/health> and <http://127.0.0.1:8000/ready>. API docs are at <http://127.0.0.1:8000/docs>. Stop safely with `docker compose down`; the named DuckDB volume remains. See [deployment](deployment.md) for backup, ports and CORS.
+Wait until both services are healthy. Sign in at <http://127.0.0.1:3000/login>; API health and readiness are <http://127.0.0.1:8000/health> and <http://127.0.0.1:8000/ready>. API docs require an owner session. Stop safely with `docker compose down`; the named DuckDB volume remains. See [deployment](deployment.md) and the [operations runbook](operations-phase-d.md) for backup, recovery, ports and CORS.
 
 ## Two-minute walkthrough
 
 1. Open **New Monitoring Run → Synthetic Demo Lab** and run `monitoring_performance_degradation`.
-2. Show **Overview**: accuracy **71.96% → 51.35%**, **0/8** flagged inputs, **58** alerts, **critical** status.
+2. Show **Overview**: accuracy **71.96% → 51.35%**, **0/8** flagged inputs, **43 evidence_v2** alerts, **critical** status.
 3. Open **Silent Failure Inspector** and **Calibration Lab**: **50/147** high-confidence errors and ECE approximately **0.018040 → 0.298506**.
 4. Run `slice_hidden_failure`, then open **Slice Debugger**: small-business accuracy **70.3125% → ~12.22%** on **512 → 180** records, while overall accuracy moves **71.96% → 66.85%**.
 5. Show **Run History** and explain that reports persist across container restarts.
@@ -41,5 +41,5 @@ Wait until both services are healthy. Open <http://127.0.0.1:3000>; API health a
 
 **Why one backend worker?** DuckDB file-level write constraints make a single writer appropriate for this local design. Horizontal replicas require a different storage and coordination architecture.
 
-**Is this production ready?** No. The stack binds to localhost and lacks authentication and tenant isolation. The latest hosted functional jobs passed, but unresolved high image findings block security approval. Synthetic experiments do not validate production thresholds or real-world behavior, and exported aggregates may be sensitive.
+**Is this production ready?** No. The branch has single-owner authentication, strict Host validation, session and CSRF protection, and localhost-only bindings, but no tenant isolation or TLS termination. The [latest hosted functional jobs](https://github.com/Saswata2006/DriftLens/actions/runs/50808295645) passed, while unresolved high image findings block the strict security gate. Synthetic experiments do not validate production thresholds or real-world behavior, and exported aggregates may be sensitive.
 
