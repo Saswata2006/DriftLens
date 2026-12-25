@@ -53,10 +53,10 @@ describe("Application shell, theme switching, and empty overview", () => {
           return new Response(JSON.stringify({ status: "ok", service: "driftlens-api" }), { status: 200 });
         }
         if (url.endsWith("/ready")) {
-          return new Response(
-            JSON.stringify({ status: "ready", database: "ok", active_runs: 0, max_concurrent_runs: 1 }),
-            { status: 200 }
-          );
+          return new Response(JSON.stringify({ status: "ready" }), { status: 200 });
+        }
+        if (url.endsWith("/api/v1/ops/metrics")) {
+          return new Response(JSON.stringify({ active_monitoring_runs: 0, max_concurrent_runs: 1, database_ready: true }), { status: 200 });
         }
         if (url.includes("/api/v1/models")) {
           return new Response(JSON.stringify({ items: [], total: 0, limit: 100, offset: 0 }), { status: 200 });
@@ -77,6 +77,7 @@ describe("Application shell, theme switching, and empty overview", () => {
       "data-connectivity",
       "connected"
     );
+    await waitFor(() => expect(screen.getByText("0 / 1")).toBeInTheDocument());
 
     // Analysis links should be disabled when no run exists
     const driftItem = screen.getByText("Data Drift").parentElement;

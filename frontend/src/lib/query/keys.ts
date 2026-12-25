@@ -1,6 +1,7 @@
 export const queryKeys = {
   health: ["health"] as const,
   readiness: ["readiness"] as const,
+  operationalMetrics: ["operationalMetrics"] as const,
   models: ["models"] as const,
   modelDetail: (modelId: string) => ["models", modelId] as const,
   runs: (filters?: { modelId?: string | null; versionId?: string | null }) =>

@@ -86,6 +86,7 @@ def test_protected_metrics_backup_and_expensive_request_limit(tmp_path: Path) ->
         _settings(tmp_path),
         backup_dir=tmp_path / "backups",
         expensive_requests_per_minute=1,
+        max_concurrent_runs=3,
     )
     with TestClient(create_app(settings), base_url="http://localhost") as client:
         assert client.get("/ready").json() == {"status": "ready"}
@@ -98,5 +99,7 @@ def test_protected_metrics_backup_and_expensive_request_limit(tmp_path: Path) ->
         metrics = client.get("/api/v1/ops/metrics")
         assert metrics.status_code == 200
         assert metrics.json()["database_ready"] is True
+        assert metrics.json()["active_monitoring_runs"] == 0
+        assert metrics.json()["max_concurrent_runs"] == settings.max_concurrent_runs
         assert client.post("/api/v1/ops/backups", headers=headers).status_code == 200
         assert len(list(settings.backup_dir.glob("*/manifest.json"))) == 1

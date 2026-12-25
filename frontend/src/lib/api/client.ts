@@ -10,6 +10,7 @@ import {
   modelVersionResponseSchema,
   monitoringRunDetailSchema,
   monitoringRunListResponseSchema,
+  operationalMetricsSchema,
   readinessResponseSchema,
   type DemoRunRequest,
   type DemoScenariosResponse,
@@ -23,6 +24,7 @@ import {
   type ModelVersionResponse,
   type MonitoringRunDetail,
   type MonitoringRunListResponse,
+  type OperationalMetrics,
   type ReadinessResponse,
 } from "@/lib/schemas/api";
 
@@ -206,6 +208,9 @@ export const driftLensApi = {
 
   getReadiness: (signal?: AbortSignal): Promise<ReadinessResponse> =>
     apiFetch("/ready", readinessResponseSchema, { signal }),
+
+  getOperationalMetrics: (signal?: AbortSignal): Promise<OperationalMetrics> =>
+    apiFetch("/api/v1/ops/metrics", operationalMetricsSchema, { signal }),
 
   listModels: (signal?: AbortSignal): Promise<ModelListResponse> =>
     apiFetch(

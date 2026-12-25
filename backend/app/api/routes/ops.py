@@ -13,6 +13,7 @@ router = APIRouter(prefix="/api/v1/ops", tags=["operations"])
 def metrics(request: Request) -> dict:
     return request.app.state.metrics.snapshot(
         active_runs=request.app.state.gate.active_runs,
+        max_concurrent_runs=request.app.state.gate.max_concurrent_runs,
         database_ready=request.app.state.db.ping(),
     )
 

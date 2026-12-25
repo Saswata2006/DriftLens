@@ -30,7 +30,7 @@ class OperationalMetrics:
         with self._lock:
             self._auth[outcome] += 1
 
-    def snapshot(self, active_runs: int, database_ready: bool) -> dict:
+    def snapshot(self, active_runs: int, max_concurrent_runs: int, database_ready: bool) -> dict:
         with self._lock:
             return {
                 "requests": [
@@ -41,5 +41,6 @@ class OperationalMetrics:
                 "backup_outcomes": dict(self._backups),
                 "authentication_outcomes": dict(self._auth),
                 "active_monitoring_runs": active_runs,
+                "max_concurrent_runs": max_concurrent_runs,
                 "database_ready": database_ready,
             }

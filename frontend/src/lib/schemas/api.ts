@@ -69,6 +69,13 @@ export const readinessResponseSchema = z.object({
 });
 export type ReadinessResponse = z.infer<typeof readinessResponseSchema>;
 
+export const operationalMetricsSchema = z.object({
+  active_monitoring_runs: z.number().int().nonnegative(),
+  max_concurrent_runs: z.number().int().positive(),
+  database_ready: z.boolean(),
+});
+export type OperationalMetrics = z.infer<typeof operationalMetricsSchema>;
+
 export const apiErrorEnvelopeSchema = z.object({
   error: z.object({
     code: z.string(),

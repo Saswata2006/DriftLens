@@ -154,7 +154,18 @@ export default function OverviewPage() {
               : null
           }
           subtext="Active / max concurrent monitoring executions (single-worker DuckDB)."
-          unavailableReason="Readiness endpoint unavailable"
+          unavailableLabel={connectivity.capacityState === "loading" ? "Loading" : undefined}
+          unavailableReason={
+            connectivity.capacityState === "authentication_required"
+              ? "Owner session expired. Sign in again."
+              : connectivity.capacityState === "loading"
+                ? "Loading authenticated operational metrics"
+                : connectivity.state === "disconnected"
+                  ? "Backend API unreachable"
+                  : connectivity.state === "degraded"
+                    ? "Database readiness unavailable"
+                    : "Authenticated operational metrics unavailable"
+          }
         />
         <MetricCard
           label="Selected Run"
