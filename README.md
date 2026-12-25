@@ -2,7 +2,7 @@
 
 # DriftLens
 
-> **Project closeout:** This page describes the unmerged `feat/production-hardening` branch at `c3ba290`. The default `main` branch is an earlier implementation. The latest hosted functional jobs passed; the strict image vulnerability gate failed. This is a local research prototype, not an approved public release. See the [local operations runbook](docs/operations-phase-d.md).
+> **Project closeout:** This page describes the unmerged `feat/production-hardening` branch at `c429c38`. The default `main` branch is an earlier implementation. The latest hosted functional jobs passed; the strict image vulnerability gate failed. This is a local research prototype, not an approved public release. See the [local operations runbook](docs/operations-phase-d.md).
 
 **A batch-oriented diagnostic workspace for tabular binary classification.** DriftLens accepts reference and current CSV datasets with features and model outputs, plus ground-truth labels when available. It checks data quality, statistical input and output drift, classification performance, high-confidence errors, population slices, probability calibration, historical reliability, and evidence-based alerts.
 
@@ -20,9 +20,9 @@ It evaluates supplied predictions; it does not train, host, or automatically ret
 
 The images below are actual screens captured from local synthetic-data runs. Select an image to inspect the full-resolution view.
 
-[![Historical overview capture showing critical status and 51.35% current accuracy](docs/readme/screenshots/overview.webp)](docs/readme/screenshots/overview.webp)
+[![Current local overview capture showing critical status and 51.35% current accuracy](docs/readme/screenshots/overview.webp)](docs/readme/screenshots/overview.webp)
 
-*Historical overview capture · the current evidence_v2 benchmark remains critical with 43 alerts despite 0/8 flagged input features. The capture predates the frozen alert policy.*
+*Phase F local synthetic capture · the frozen evidence_v2 benchmark is critical with 43 alerts despite 0/8 flagged input features.*
 
 | Run a scenario | Inspect input drift |
 | --- | --- |
@@ -102,9 +102,9 @@ The frozen [evidence_v2 held-out evaluation](docs/alert_policies.md) reduced sta
 
 ![Historical engineering baseline artwork](docs/readme/engineering-quality.svg)
 
-*The artwork records an earlier baseline; current hosted results follow.* The [PR #7 run at `c3ba290`](https://github.com/Saswata2006/DriftLens/actions/runs/50808295645) passed **328 Python tests** at **95.69%** backend/ML coverage, **36 Vitest tests**, and **7 Playwright tests across six specifications**. The browser integration job exercised both flagship benchmarks, **88 responsive checks**, and axe-core assertions with no detected violations in tested views. This is not formal WCAG certification. The backend job also passed Ruff, pip check, and runtime-lock synchronization; the frontend job passed typecheck, ESLint, production build, and both npm audits. Isolated Compose integration checked DuckDB persistence and recovery. Previous local results describe the earlier working tree, while these numbers are hosted evidence for the committed branch.
+*The artwork records an earlier baseline; current hosted results follow.* The [PR #7 run at `c429c38`](https://github.com/Saswata2006/DriftLens/actions/runs/50849854100) passed **328 Python tests** at **95.69%** backend/ML coverage, **36 Vitest tests**, and **7 Playwright tests across six specifications**. The browser integration job exercised both flagship benchmarks, **88 responsive checks**, and axe-core assertions with no detected violations in tested views. This is not formal WCAG certification. The backend job also passed Ruff, pip check, and runtime-lock synchronization; the frontend job passed typecheck, ESLint, production build, and both npm audits. Isolated Compose integration checked DuckDB persistence and recovery. Previous local results describe the earlier working tree, while these numbers are hosted evidence for the committed branch.
 
-**GitHub-hosted status:** all three functional jobs passed in [run 50808295645](https://github.com/Saswata2006/DriftLens/actions/runs/50808295645) on the unmerged branch. The fourth, strict image security job failed. The default `main` branch has an earlier implementation and separate evidence.
+**GitHub-hosted status:** all three functional jobs passed in [run 50849854100](https://github.com/Saswata2006/DriftLens/actions/runs/50849854100) on the unmerged branch. The fourth, strict image security job failed. The default `main` branch has an earlier implementation and separate evidence.
 
 ## Stack
 
