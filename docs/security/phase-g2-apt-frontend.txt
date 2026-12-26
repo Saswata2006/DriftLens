@@ -1,0 +1,66 @@
+libc6:
+  Installed: 2.41-12+deb13u6
+  Candidate: 2.41-12+deb13u6
+  Version table:
+ *** 2.41-12+deb13u6 500
+        500 http://deb.debian.org/debian-security trixie-security/main arm64 Packages
+        100 /var/lib/dpkg/status
+     2.41-12+deb13u5 500
+        500 http://deb.debian.org/debian trixie/main arm64 Packages
+libc-bin:
+  Installed: 2.41-12+deb13u6
+  Candidate: 2.41-12+deb13u6
+  Version table:
+ *** 2.41-12+deb13u6 500
+        500 http://deb.debian.org/debian-security trixie-security/main arm64 Packages
+        100 /var/lib/dpkg/status
+     2.41-12+deb13u5 500
+        500 http://deb.debian.org/debian trixie/main arm64 Packages
+libsqlite3-0:
+  Installed: 3.46.1-7+deb13u2
+  Candidate: 3.46.1-7+deb13u2
+  Version table:
+ *** 3.46.1-7+deb13u2 500
+        500 http://deb.debian.org/debian trixie/main arm64 Packages
+        100 /var/lib/dpkg/status
+libacl1:
+  Installed: 2.3.2-2+b1
+  Candidate: 2.3.2-2+b1
+  Version table:
+ *** 2.3.2-2+b1 500
+        500 http://deb.debian.org/debian trixie/main arm64 Packages
+        100 /var/lib/dpkg/status
+libsystemd0:
+  Installed: 257.13-1~deb13u1
+  Candidate: 257.13-1~deb13u1
+  Version table:
+ *** 257.13-1~deb13u1 500
+        500 http://deb.debian.org/debian trixie/main arm64 Packages
+        100 /var/lib/dpkg/status
+dpkg:
+  Installed: 1.22.22
+  Candidate: 1.22.22
+  Version table:
+ *** 1.22.22 500
+        500 http://deb.debian.org/debian trixie/main arm64 Packages
+        100 /var/lib/dpkg/status
+perl-base:
+  Installed: 5.40.1-6+deb13u1
+  Candidate: 5.40.1-6+deb13u1
+  Version table:
+ *** 5.40.1-6+deb13u1 500
+        500 http://deb.debian.org/debian trixie/main arm64 Packages
+        100 /var/lib/dpkg/status
+util-linux:
+  Installed: 2.41.5-0+deb13u1
+  Candidate: 2.41.5-0+deb13u1
+  Version table:
+ *** 2.41.5-0+deb13u1 500
+        500 http://deb.debian.org/debian trixie/main arm64 Packages
+        500 http://deb.debian.org/debian-security trixie-security/main arm64 Packages
+        100 /var/lib/dpkg/status
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
