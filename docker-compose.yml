@@ -10,11 +10,21 @@ services:
       DRIFTLENS_DB_PATH: /app/data/driftlens.duckdb
       DRIFTLENS_DATA_DIR: /app/demo-data
       DRIFTLENS_MAX_CONCURRENT_RUNS: "1"
+      DRIFTLENS_OWNER_USERNAME: ${DRIFTLENS_OWNER_USERNAME:-}
+      DRIFTLENS_OWNER_PASSWORD_HASH: ${DRIFTLENS_OWNER_PASSWORD_HASH:-}
+      DRIFTLENS_COOKIE_SECURE: ${DRIFTLENS_COOKIE_SECURE:-false}
       DRIFTLENS_CORS_ORIGINS: ${DRIFTLENS_CORS_ORIGINS:-http://127.0.0.1:3000,http://localhost:3000}
+      DRIFTLENS_ALLOWED_HOSTS: localhost,127.0.0.1,[::1],backend
     volumes:
       - duckdb_data:/app/data
     cap_drop:
       - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=201326592
+    mem_limit: 1536m
+    cpus: 2.0
+    pids_limit: 256
     security_opt:
       - no-new-privileges:true
     healthcheck:
@@ -33,11 +43,21 @@ services:
         NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://127.0.0.1:8000}
     ports:
       - "127.0.0.1:${DRIFTLENS_FRONTEND_PORT:-3000}:3000"
+    environment:
+      DRIFTLENS_INTERNAL_API_URL: http://backend:8000
+      DRIFTLENS_FRONTEND_ORIGIN: http://127.0.0.1:${DRIFTLENS_FRONTEND_PORT:-3000}
     depends_on:
       backend:
         condition: service_healthy
     cap_drop:
       - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=67108864
+      - /app/.next/cache:rw,nosuid,nodev,uid=1000,gid=1000,size=67108864
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 from pathlib import Path
 
@@ -10,6 +11,20 @@ import pandas as pd
 from backend.app.core.config import AppSettings
 from backend.app.main import create_app
 from fastapi.testclient import TestClient
+
+
+def _login(client: TestClient) -> None:
+    response = client.post(
+        "/auth/login",
+        json={
+            "username": os.environ["DRIFTLENS_OWNER_USERNAME"],
+            "password": os.environ["_DRIFTLENS_TEST_PASSWORD"],
+        },
+    )
+    assert response.status_code == 200
+    session = client.get("/auth/session")
+    assert session.status_code == 200
+    client.headers["X-CSRF-Token"] = session.json()["csrf_token"]
 
 
 def _make_csv_bytes(df: pd.DataFrame) -> bytes:
@@ -50,11 +65,12 @@ def test_health_ready_models_and_runs_lifecycle(tmp_path: Path) -> None:
         max_request_body_bytes=12 * 1024 * 1024,
     )
     app = create_app(settings)
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
+        _login(client)
         assert client.get("/health").status_code == 200
         ready = client.get("/ready")
         assert ready.status_code == 200
-        assert ready.json()["database"] == "ok"
+        assert ready.json() == {"status": "ready"}
 
         # Register model & version
         m_resp = client.post(
@@ -132,7 +148,8 @@ def test_upload_security_limits_errors_and_concurrency(tmp_path: Path) -> None:
         max_concurrent_runs=1,
     )
     app = create_app(settings)
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
+        _login(client)
         client.post("/api/v1/models", json={"model_id": "mdl_sec", "name": "Sec"})
         v_resp = client.post(
             "/api/v1/models/mdl_sec/versions",
@@ -201,7 +218,8 @@ def test_demo_scenarios_allowlist_and_execution(tmp_path: Path) -> None:
         data_dir=tmp_path / "data",
     )
     app = create_app(settings)
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost") as client:
+        _login(client)
         sc = client.get("/api/v1/demo/scenarios")
         assert sc.status_code == 200
         names = {s["name"] for s in sc.json()["scenarios"]}

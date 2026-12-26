@@ -1,6 +1,10 @@
 # DriftLens Architecture
 
-This document describes the planned modular architecture of **DriftLens — ML Observability & Model Drift Debugger** and clearly separates what is implemented in Day 1 from future milestones.
+## Phase D operational path
+
+The local-first deployment uses one FastAPI worker and DuckDB writer. An Argon2 owner hash is supplied outside Git. FastAPI stores opaque, expiring sessions in process memory and sends a HttpOnly cookie; unsafe requests require a CSRF token and allowed browser origin. Next.js proxy checks the backend session before serving dashboard routes. The health and readiness endpoints expose only status; operational metrics and backup creation require the owner session. Uploaded CSVs are bounded and removed after analysis; reports remain sanitized. DuckDB exports occur under the connection lock, and restoration imports into a new isolated database path. See [operations](operations-phase-d.md) for lifecycle and retention details.
+
+This document traces the implemented architecture of **DriftLens — ML Observability & Model Drift Debugger**. The milestone labels below describe its development sequence; the API, DuckDB persistence, and Next.js frontend are implemented on the unmerged `feat/production-hardening` branch.
 
 ## 1. Separation of Concerns
 
@@ -18,7 +22,7 @@ DriftLens is structured into five decoupled layers:
    - *Day 2:* `backend/engines/drift/` implements numerical drift (`ks_2samp`, PSI, Wasserstein, JS distance), categorical drift (PSI, JS distance, assumption-checked Chi-square), Benjamini-Hochberg FDR correction, and `DriftDetector` producing strict JSON-serializable `DatasetDriftReport`s.
    - *Day 3:* `backend/engines/monitoring/` implements model-output drift (prediction, probability, confidence), binary classification performance & confusion matrix, probability calibration (ECE/MCE/reliability bins), silent failure detection, and reference-vs-current performance comparison via `ModelMonitor`.
    - *Day 4:* `backend/engines/slicing/`, `backend/engines/alerts/`, and `backend/engines/orchestration.py` implement slice discovery/evaluation/ranking, evidence-based alerts, overall status precedence, corrective recommendations, and `UnifiedMonitor`.
-   - *Future Milestones:* DuckDB persistence, FastAPI, Docker, and Next.js frontend.
+   - DuckDB persistence, FastAPI, Docker, and Next.js are implemented in the layers below.
 3. **Persistence & Storage (`backend/storage/`)**
    - *Implemented in Day 5.*
    - DuckDB-backed single-process persistence (`DatabaseManager`, idempotent `migrations.py`, `ModelRepository`, `RunRepository`) storing models, versioned data contracts, atomic monitoring runs, derived metrics, and alerts.
@@ -26,7 +30,7 @@ DriftLens is structured into five decoupled layers:
    - *Implemented in Day 5.*
    - FastAPI REST API (`main.py`, `api/routes/`, `services/`) with streaming upload limits, guaranteed temp-file cleanup, concurrency gating, historical trend endpoints, and allowlisted demo runs.
 5. **Visualization & Frontend (Next.js)**
-   - *Planned for future milestones.*
+   - *Implemented.* Next.js App Router serves the protected dashboard, login, Plotly views, monitoring workflows, and sanitized report export. A server-side proxy checks the owner session before protected navigation.
 
 ## 2. Day 1 Data Flow
 

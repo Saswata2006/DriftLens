@@ -115,6 +115,7 @@ jobs:
     timeout-minutes: 35
     env:
       TRIVY_CACHE_DIR: ${{ github.workspace }}/.trivy-cache
+      DRIFTLENS_OWNER_APPROVAL_PUBLIC_KEY_B64: ${{ vars.DRIFTLENS_OWNER_APPROVAL_PUBLIC_KEY_B64 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build exact runtime images
@@ -151,7 +152,12 @@ jobs:
           exit-code: '0'
       - name: Readable summary and strict release gate
         if: always()
-        run: python scripts/check_image_security.py trivy-backend-ci.json trivy-frontend-ci.json
+        run: |
+          python scripts/check_image_security.py trivy-backend-ci.json trivy-frontend-ci.json \
+            --backend-image "$(jq -r '.ArtifactID' trivy-backend-ci.json)" \
+            --frontend-image "$(jq -r '.ArtifactID' trivy-frontend-ci.json)" \
+            --backend-ref "${{ steps.images.outputs.backend }}" \
+            --frontend-ref "${{ steps.images.outputs.frontend }}"
       - name: Record scanner and vulnerability DB metadata
         if: always()
         run: |

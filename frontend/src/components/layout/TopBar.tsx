@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { ChevronRight, Menu } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ChevronRight, LogOut, Menu } from "lucide-react";
+import { getApiBaseUrl } from "@/lib/api/client";
 import { getBreadcrumbTitle } from "@/components/layout/navigation";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { ApiConnectionIndicator } from "@/components/shared/ApiConnectionIndicator";
@@ -17,6 +19,8 @@ export function TopBar({
   onOpenMobileMenu: () => void;
 }) {
   const pageTitle = getBreadcrumbTitle(pathname);
+  const router = useRouter();
+  const [logoutError, setLogoutError] = useState("");
 
   useEffect(() => {
     document.title = `${pageTitle} — DriftLens`;
@@ -57,6 +61,39 @@ export function TopBar({
           <ApiConnectionIndicator compact />
         </div>
         <ThemeToggle />
+        {logoutError && <span role="alert" className="text-xs text-[var(--status-critical)]">{logoutError}</span>}
+        <Button
+          variant="secondary"
+          size="icon"
+          aria-label="Log out"
+          onClick={async () => {
+            setLogoutError("");
+            try {
+              const session = await fetch(`${getApiBaseUrl()}/auth/session`, {
+                credentials: "include",
+                cache: "no-store",
+              });
+              if (session.status === 401) {
+                router.replace("/login");
+                return;
+              }
+              if (!session.ok) throw new Error("session unavailable");
+              const { csrf_token } = (await session.json()) as { csrf_token: string };
+              const logout = await fetch(`${getApiBaseUrl()}/auth/logout`, {
+                method: "POST",
+                credentials: "include",
+                headers: { "X-CSRF-Token": csrf_token },
+              });
+              if (!logout.ok) throw new Error("logout failed");
+              router.replace("/login");
+              router.refresh();
+            } catch {
+              setLogoutError("Log out failed. Try again.");
+            }
+          }}
+        >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+        </Button>
       </div>
     </header>
   );

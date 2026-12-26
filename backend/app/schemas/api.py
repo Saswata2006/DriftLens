@@ -12,14 +12,10 @@ from backend.app.schemas.data_contract import DataContract
 
 class HealthResponse(BaseModel):
     status: str
-    service: str = "driftlens-api"
 
 
 class ReadinessResponse(BaseModel):
     status: str
-    database: str
-    active_runs: int
-    max_concurrent_runs: int
 
 
 class ModelCreateRequest(BaseModel):

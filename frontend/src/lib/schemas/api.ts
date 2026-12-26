@@ -61,17 +61,20 @@ export type SliceRankingCriterion = z.infer<typeof sliceRankingCriterionSchema>;
 
 export const healthResponseSchema = z.object({
   status: z.string(),
-  service: z.string().default("driftlens-api"),
 });
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
 
 export const readinessResponseSchema = z.object({
   status: z.string(),
-  database: z.string(),
-  active_runs: z.number().int(),
-  max_concurrent_runs: z.number().int(),
 });
 export type ReadinessResponse = z.infer<typeof readinessResponseSchema>;
+
+export const operationalMetricsSchema = z.object({
+  active_monitoring_runs: z.number().int().nonnegative(),
+  max_concurrent_runs: z.number().int().positive(),
+  database_ready: z.boolean(),
+});
+export type OperationalMetrics = z.infer<typeof operationalMetricsSchema>;
 
 export const apiErrorEnvelopeSchema = z.object({
   error: z.object({

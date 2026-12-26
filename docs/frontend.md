@@ -40,7 +40,7 @@ Start the single-worker FastAPI + DuckDB backend first from the repository root:
 
 ```bash
 .venv/bin/python scripts/generate_demo_data.py
-DRIFTLENS_DB_PATH=data/driftlens.duckdb .venv/bin/uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1
+DRIFTLENS_DB_PATH=data/driftlens.duckdb .venv/bin/uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
 ```
 
 Then start the Next.js frontend on localhost:

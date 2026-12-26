@@ -2,25 +2,27 @@
 
 # DriftLens
 
+> **Project closeout:** This page describes the unmerged `feat/production-hardening` branch at `c429c38`. The default `main` branch is an earlier implementation. The latest hosted functional jobs passed; the strict image vulnerability gate failed. This is a local research prototype, not an approved public release. See the [local operations runbook](docs/operations-phase-d.md).
+
 **A batch-oriented diagnostic workspace for tabular binary classification.** DriftLens accepts reference and current CSV datasets with features and model outputs, plus ground-truth labels when available. It checks data quality, statistical input and output drift, classification performance, high-confidence errors, population slices, probability calibration, historical reliability, and evidence-based alerts.
 
 It evaluates supplied predictions; it does not train, host, or automatically retrain models. The included loan-default experiments are entirely synthetic.
 
-| At a glance | Locally verified evidence |
+| At a glance | Verified branch evidence |
 | --- | --- |
-| Analytical scope | 15 synthetic datasets · 14 monitoring scenarios · 13 REST API operations · 6 scientific dashboards |
-| Quality | 281 Python tests · 36 Vitest tests · 5 Playwright specs · 95.03% backend + ML coverage |
+| Analytical scope | 15 synthetic datasets · 14 monitoring scenarios · 6 scientific dashboards |
+| Quality | 328 Python tests · 36 Vitest tests · 7 browser tests across 6 specifications · 95.69% backend + ML coverage |
 | Interface | 11 primary screens · 88 responsive checks · automated axe-core checks within tested views |
-| Deployment | Full-stack Docker Compose verified locally on ARM64 · non-root containers · persistent DuckDB |
+| Deployment | Isolated full-stack Compose verified on hosted AMD64 · non-root, read-only containers · persistent DuckDB |
 | Release | **Security gate blocked** by unresolved image findings; no approved public release |
 
 ## Explore the workspace
 
 The images below are actual screens captured from local synthetic-data runs. Select an image to inspect the full-resolution view.
 
-[![Overview dashboard showing a critical run with 51.35% current accuracy, zero of eight drifted inputs, and 58 alerts](docs/readme/screenshots/overview.webp)](docs/readme/screenshots/overview.webp)
+[![Current local overview capture showing critical status and 51.35% current accuracy](docs/readme/screenshots/overview.webp)](docs/readme/screenshots/overview.webp)
 
-*Overview · the silent-degradation benchmark remains critical despite stable measured input features.*
+*Phase F local synthetic capture · the frozen evidence_v2 benchmark is critical with 43 alerts despite 0/8 flagged input features.*
 
 | Run a scenario | Inspect input drift |
 | --- | --- |
@@ -56,7 +58,7 @@ The images below are actual screens captured from local synthetic-data runs. Sel
 | Flagged input features | — | **0 of 8** |
 | Confirmed high-confidence errors | — | **50 of 147** (≈ 34.01%) |
 
-The overall analytical status is **critical**. [See the actual Model Performance screen.](docs/readme/screenshots/model-performance.webp) Stable measured input distributions do not establish reliable predictions. This experiment does not prove concept drift; label quality, outcome relationships, and pipeline changes all warrant investigation.
+The frozen evidence_v2 report has **43 alerts** and **critical** overall status. [See the actual Model Performance screen.](docs/readme/screenshots/model-performance.webp) Stable measured input distributions do not establish reliable predictions. This experiment does not prove concept drift; label quality, outcome relationships, and pipeline changes all warrant investigation.
 
 ## Case study 02 · Hidden small-business slice failure
 
@@ -80,7 +82,7 @@ The overall analytical status is **action_required**. [See the actual Slice Debu
 
 ![DriftLens architecture: browser, Next.js, typed client, FastAPI, analytical engines, report, and DuckDB](docs/readme/architecture.svg)
 
-One Next.js App Router frontend calls a typed API client with runtime validation. A single FastAPI process validates the data contract and CSV quality, then coordinates drift, monitoring, slice, calibration, and alert engines into a unified report. DuckDB stores runs for history and report retrieval; the UI supports sanitized JSON export. There are no queues, distributed writers, or model-serving components.
+One Next.js App Router frontend calls a typed API client with runtime validation. A single FastAPI process validates the data contract and CSV quality, then coordinates drift, monitoring, slice, calibration, and alert engines into a unified report. DuckDB stores runs for history and report retrieval; the UI supports sanitized JSON export. Single-owner Argon2 authentication protects the dashboard and analytical API. Opaque, expiring server-side sessions, HttpOnly cookies, CSRF checks, strict local Host and Origin allowlists, and login rate limiting protect the local workflow. There are no queues, distributed writers, or model-serving components.
 
 | Layer | Implemented methods |
 | --- | --- |
@@ -94,13 +96,15 @@ One Next.js App Router frontend calls a typed API client with runtime validation
 
 The tests and thresholds are diagnostic tools, not universal production decision rules. Statistical significance alone is not practical effect size; performance comparisons are descriptive, and missing labels restrict what can be confirmed. A stable synthetic batch can still produce alert volume through sampling variation and multiple slice evaluations; see [alert policy sensitivity](docs/alert_policies.md#controlled-stable-batch-diagnostic). Full definitions and limitations are in the [statistical](docs/statistical_methods.md), [model monitoring](docs/model_monitoring.md), and [slice debugging](docs/slice_debugging.md) notes.
 
+The frozen [evidence_v2 held-out evaluation](docs/alert_policies.md) reduced stable actionable alerts from **34/100** to **3/100** synthetic runs, while mild-degradation detection fell from **8/10** to **6/10**. Mean raw stable alerts were **7.07**. The policy preserves legacy report compatibility; these controlled results are not production false-alert rates or universal detection guarantees.
+
 ## Engineering evidence
 
-![Locally verified: 281 Python tests, 36 Vitest tests, five browser specs, 95.03% coverage, and 88 responsive checks](docs/readme/engineering-quality.svg)
+![Historical engineering baseline artwork](docs/readme/engineering-quality.svg)
 
-All **322 reported passing tests** were verified locally: 281 Python, 36 Vitest and five Playwright specifications. Backend and ML coverage measured **95.03%**. The browser suite exercised the real containerized stack, two flagship benchmarks, 88 responsive checks and automated axe-core checks with zero detected violations in the tested scope. This is not formal WCAG certification. Python and npm installs use checked-in locks; CI checks runtime-lock synchronization, Docker health, and isolated browser runs. DuckDB persistence was verified across backend restart and container recreation.
+*The artwork records an earlier baseline; current hosted results follow.* The [PR #7 run at `c429c38`](https://github.com/Saswata2006/DriftLens/actions/runs/50849854100) passed **328 Python tests** at **95.69%** backend/ML coverage, **36 Vitest tests**, and **7 Playwright tests across six specifications**. The browser integration job exercised both flagship benchmarks, **88 responsive checks**, and axe-core assertions with no detected violations in tested views. This is not formal WCAG certification. The backend job also passed Ruff, pip check, and runtime-lock synchronization; the frontend job passed typecheck, ESLint, production build, and both npm audits. Isolated Compose integration checked DuckDB persistence and recovery. Previous local results describe the earlier working tree, while these numbers are hosted evidence for the committed branch.
 
-**GitHub-hosted status:** the [latest inspected main run](https://github.com/Saswata2006/DriftLens/actions/runs/49392841400) on 14 December 2026 completed with **failure**. Backend, frontend, and container browser integration jobs passed. The strict image security job failed on unresolved findings. No passing security badge is shown.
+**GitHub-hosted status:** all three functional jobs passed in [run 50849854100](https://github.com/Saswata2006/DriftLens/actions/runs/50849854100) on the unmerged branch. The fourth, strict image security job failed. The default `main` branch has an earlier implementation and separate evidence.
 
 ## Stack
 
@@ -114,16 +118,24 @@ All **322 reported passing tests** were verified locally: 281 Python, 36 Vitest 
 
 ## Run locally
 
-The full-stack Docker changes are merged into the default branch. Docker Desktop and Compose are required.
+This authenticated workflow is on `feat/production-hardening`, which is not merged into `main`. Docker Desktop, Compose, and Python 3.12 are required. Initialize the owner before starting; the backend fails closed without a valid Argon2 hash.
 
 ```bash
 git clone https://github.com/Saswata2006/DriftLens.git
 cd DriftLens
+git switch feat/production-hardening
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.lock
+read -s DRIFTLENS_PASSWORD_INPUT
+export DRIFTLENS_OWNER_USERNAME="your-owner-name"
+export DRIFTLENS_OWNER_PASSWORD_HASH="$(DRIFTLENS_PASSWORD_INPUT="$DRIFTLENS_PASSWORD_INPUT" .venv/bin/python -c 'import os; from pwdlib import PasswordHash; print(PasswordHash.recommended().hash(os.environ["DRIFTLENS_PASSWORD_INPUT"]))')"
+unset DRIFTLENS_PASSWORD_INPUT
+export DRIFTLENS_COOKIE_SECURE=false
 docker compose up --build -d
 docker compose ps
 ```
 
-Wait for **both services to be healthy** and confirm the workspace connects to the API. Frontend: <http://127.0.0.1:3000>. API: <http://127.0.0.1:8000>. API docs: <http://127.0.0.1:8000/docs>.
+Wait for **both services to be healthy**, then log in at <http://127.0.0.1:3000/login>. The API is at <http://127.0.0.1:8000>; its documentation requires the owner session. The `DRIFTLENS_COOKIE_SECURE=false` setting is for this loopback HTTP demo only. Keep the owner hash out of Git and shared environment files.
 
 Open **New Monitoring Run → Synthetic Demo Lab** and execute `monitoring_performance_degradation` or `slice_hidden_failure`. The [demo API](docs/api.md) also accepts either scenario name at `POST /api/v1/demo/runs`. Run reports persist in the named DuckDB volume.
 
@@ -133,20 +145,20 @@ docker compose down
 
 `down` retains the named volume. Deleting that volume deletes persisted monitoring history; do not use `down -v` when keeping data. Port, CORS, backup, and restart guidance is in the [deployment guide](docs/deployment.md).
 
-For manual development, create a Python 3.12 virtual environment, install `requirements.lock`, then install the project with `--no-deps`. Generate synthetic datasets with `python scripts/generate_demo_data.py`; run Uvicorn with **one worker**. In `frontend/`, run `npm ci` and `npm run dev`. Start from [.env.example](.env.example) and [frontend/.env.example](frontend/.env.example) for local settings. See [frontend development](docs/frontend.md) and [CI reproduction](docs/ci-cd.md) for exact commands.
+For manual development, install the project with `--no-deps` in the Python 3.12 environment above. Generate synthetic datasets with `python scripts/generate_demo_data.py`; run Uvicorn with **one worker**. In `frontend/`, run `npm ci` and `npm run dev`. Start from [.env.example](.env.example) and [frontend/.env.example](frontend/.env.example) for local settings. See the [operations runbook](docs/operations-phase-d.md), [frontend development](docs/frontend.md), and [CI reproduction](docs/ci-cd.md) for exact commands, backup and recovery, limits, and troubleshooting.
 
 ## Security and operating limits
 
-The last local **Trivy 0.77.0 ARM64 image scan**, recorded 15 December 2026, found:
+The latest hosted [PR #7 exact-image scan](docs/security/phase-e1-1-rollback.md) used **Trivy 0.70.0** on **Linux amd64 Debian 13.8** images. Its vulnerability database was updated `2026-12-21T11:02:03.660774006Z`:
 
 | Image | Critical | High | Medium | Low | Unknown |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Backend | 0 | **44** | 61 | 68 | 14 |
-| Frontend | 0 | **42** | 59 | 65 | 14 |
+| Backend | 0 | **47** | 71 | 67 | 20 |
+| Frontend | 0 | **46** | 70 | 65 | 20 |
 
-Most reported high OS findings had no listed fix at scan time. The backend setuptools finding traces to pip's vendor SBOM without a runtime setuptools distribution; it remains visible pending owner review. Removing the optional `mount` package eliminated four high finding occurrences per image, while all 12 unique high advisory IDs remain. The [scan reports](docs/security/container-scans.md) and [advisory assessment](docs/security/high-advisory-assessment.md) contain the evidence. The strict release security gate remains **blocked**. Zero findings in the last npm audits do not clear container images.
+The hosted reports contain **15 distinct high advisory IDs per image** and list **no fixed version** for any high finding. See the [exact image IDs, artifact, and vendor assessment](docs/security/phase-e1-1-rollback.md). Historical local ARM64 counts are in the [scan reports](docs/security/container-scans.md); they are not interchangeable with the hosted amd64 scan. The strict release security gate remains **blocked**. Zero findings in the hosted npm audits do not clear container images.
 
-This is a **local single-user** deployment. Authentication and multi-tenant isolation are absent; ports bind to localhost. DuckDB writes require one backend process. Labels are needed to confirm performance and failures. Synthetic experiments are not production validation, alert severities are investigation prompts, and report exports may retain sensitive aggregate or slice information. Do not expose this stack publicly without a separate security and deployment review.
+This is a **local single-owner** deployment with authentication, strict Host validation against DNS rebinding, session and CSRF protection, localhost-only bindings, non-root read-only containers, dropped capabilities, no-new-privileges, and resource limits. DuckDB writes require one backend process. Owner sessions and rate counters are process-local; backups and persisted reports require private storage. The authenticated metrics endpoint exposes process-local operational counters without prediction-record labels. Request logging omits dataset paths, CSV contents, credentials, tokens, and record IDs. Labels are needed to confirm performance and failures; delayed labels limit what can be concluded. Synthetic experiments are not production validation, alert severities are investigation prompts, and sanitized report exports may retain sensitive aggregates or slice information. Do not expose this stack publicly without a separate security and deployment review.
 
 ## Repository guide
 
@@ -159,6 +171,8 @@ This is a **local single-user** deployment. Authentication and multi-tenant isol
 | `docs/`, `.github/workflows/` | Methods, deployment, security evidence, CI configuration |
 
 Read the [architecture](docs/architecture.md), [API reference](docs/api.md), [database guide](docs/database.md), [data contract](docs/data_contract.md), [frontend guide](docs/frontend.md), [deployment guide](docs/deployment.md), [CI/CD guide](docs/ci-cd.md), and [security findings](docs/security/container-scans.md).
+
+`pyproject.toml` declares MIT, but the repository has no standalone `LICENSE` file. The project owner should resolve that discrepancy before inviting reuse; this documentation does not add licensing terms.
 
 ---
 

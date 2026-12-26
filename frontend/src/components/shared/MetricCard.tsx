@@ -8,6 +8,7 @@ export function MetricCard({
   subtext,
   delta,
   unavailableReason,
+  unavailableLabel,
   className,
 }: {
   label: string;
@@ -15,6 +16,7 @@ export function MetricCard({
   subtext?: string;
   delta?: React.ReactNode;
   unavailableReason?: string;
+  unavailableLabel?: string;
   className?: string;
 }) {
   return (
@@ -36,7 +38,7 @@ export function MetricCard({
             {value}
           </div>
         ) : (
-          <UnavailableMetric reason={unavailableReason} className="text-sm py-1" />
+          <UnavailableMetric label={unavailableLabel} reason={unavailableReason} className="text-sm py-1" />
         )}
       </div>
       {subtext ? (

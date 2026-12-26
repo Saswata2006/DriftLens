@@ -26,6 +26,7 @@ from backend.app.core.exceptions import (
     FileSizeLimitError,
     ResourceNotFoundError,
 )
+from backend.app.core.metrics import OperationalMetrics
 from backend.app.schemas.alerts import AlertConfig, OverallMonitoringStatus
 from backend.app.schemas.api import (
     DemoScenarioInfo,
@@ -151,7 +152,7 @@ async def _stream_upload_to_temp(
                 hasher.update(chunk)
                 tmp.write(chunk)
             tmp.flush()
-    except Exception:
+    except BaseException:
         if tmp_path is not None:
             tmp_path.unlink(missing_ok=True)
         raise
@@ -169,11 +170,13 @@ class MonitoringService:
         run_repo: RunRepository,
         settings: AppSettings,
         gate: RunConcurrencyGate,
+        metrics: OperationalMetrics | None = None,
     ) -> None:
         self._model_repo = model_repo
         self._run_repo = run_repo
         self._settings = settings
         self._gate = gate
+        self._metrics = metrics
 
     async def execute_upload_run(
         self,
@@ -191,16 +194,17 @@ class MonitoringService:
         ref_path: Path | None = None
         cur_path: Path | None = None
         try:
-            ref_path, ref_sha, ref_bytes = await _stream_upload_to_temp(
-                reference_file, max_file_bytes=self._settings.max_file_size_bytes
-            )
-            cur_path, cur_sha, cur_bytes = await _stream_upload_to_temp(
-                current_file, max_file_bytes=self._settings.max_file_size_bytes
-            )
+            with anyio.fail_after(self._settings.upload_timeout_seconds):
+                ref_path, ref_sha, ref_bytes = await _stream_upload_to_temp(
+                    reference_file, max_file_bytes=self._settings.max_file_size_bytes
+                )
+                cur_path, cur_sha, cur_bytes = await _stream_upload_to_temp(
+                    current_file, max_file_bytes=self._settings.max_file_size_bytes
+                )
             if (ref_bytes + cur_bytes) > self._settings.max_combined_upload_bytes:
                 raise FileSizeLimitError("Combined upload size exceeds configured limit.")
 
-            return await anyio.to_thread.run_sync(
+            result = await anyio.to_thread.run_sync(
                 lambda: self._run_and_persist(
                     model_id=version_rec.model_id,
                     version_id=version_rec.version_id,
@@ -215,6 +219,13 @@ class MonitoringService:
                     alert_config=alert_config,
                 )
             )
+            if self._metrics is not None:
+                self._metrics.analysis("success")
+            return result
+        except BaseException:
+            if self._metrics is not None:
+                self._metrics.analysis("failure")
+            raise
         finally:
             if ref_path is not None:
                 ref_path.unlink(missing_ok=True)
@@ -241,6 +252,10 @@ class MonitoringService:
         ing_cfg = IngestionConfig(
             max_file_size_bytes=self._settings.max_file_size_bytes,
             max_rows=self._settings.max_rows,
+            max_columns=self._settings.max_columns,
+            max_field_size_chars=self._settings.max_field_size_chars,
+            max_cells=self._settings.max_cells,
+            max_estimated_dataframe_bytes=self._settings.max_estimated_dataframe_bytes,
         )
         ref_df, cur_df = load_reference_and_current(
             ref_path,
@@ -277,6 +292,8 @@ class MonitoringService:
             current_fingerprint=cur_sha,
             duration_ms=duration_ms,
         )
+        if self._metrics is not None:
+            self._metrics.analysis(str(report.overall_status.value))
         return _to_run_detail(rec)
 
     def list_demo_scenarios(self) -> list[DemoScenarioInfo]:
@@ -347,7 +364,7 @@ class MonitoringService:
         try:
             ref_sha = _sha256_file(ref_path)
             cur_sha = _sha256_file(cur_path)
-            return await anyio.to_thread.run_sync(
+            result = await anyio.to_thread.run_sync(
                 lambda: self._run_and_persist(
                     model_id=resolved_model_id,
                     version_id=resolved_version_id,
@@ -358,6 +375,13 @@ class MonitoringService:
                     cur_sha=cur_sha,
                 )
             )
+            if self._metrics is not None:
+                self._metrics.analysis("success")
+            return result
+        except BaseException:
+            if self._metrics is not None:
+                self._metrics.analysis("failure")
+            raise
         finally:
             self._gate.release()
 

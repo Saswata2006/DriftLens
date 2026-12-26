@@ -220,6 +220,9 @@ describe("Subphase C3: Calibration Lab, Alert Center, Truncation & Context Switc
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.includes("/api/v1/runs/run_cal_1")) {
           return new Response(JSON.stringify(run), { status: 200 });
         }
@@ -271,6 +274,9 @@ describe("Subphase C3: Calibration Lab, Alert Center, Truncation & Context Switc
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.includes("/api/v1/runs/run_a")) {
           return new Response(JSON.stringify(runA), { status: 200 });
         }
@@ -339,6 +345,9 @@ describe("Subphase C3: Calibration Lab, Alert Center, Truncation & Context Switc
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.includes("/api/v1/runs/run_sf_1")) {
           return new Response(JSON.stringify(run), { status: 200 });
         }

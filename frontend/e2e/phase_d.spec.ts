@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { expect, test } from "@playwright/test";
+import { csrfHeaders } from "./auth-utils";
 
 const SCREENSHOT_DIR = path.resolve(__dirname, "../../docs/screenshots/phase_d");
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
@@ -18,6 +19,7 @@ async function runDemo(
   scenarioName: string
 ): Promise<{ run_id: string; model_id: string; version_id: string }> {
   const res = await request.post(`${API_BASE}/api/v1/demo/runs`, {
+    headers: await csrfHeaders(request, API_BASE),
     data: { scenario_name: scenarioName },
   });
   expect(res.status()).toBe(201);
@@ -175,6 +177,7 @@ test.describe("DriftLens Phase D Historical Monitoring & Reliability Trends", ()
     const ver2Res = await request.post(
       `${API_BASE}/api/v1/models/${degraded.model_id}/versions`,
       {
+        headers: await csrfHeaders(request, API_BASE),
         data: {
           version: `2.0.${Date.now().toString().slice(-3)}`,
           data_contract: modelData.versions[0].data_contract,
@@ -193,6 +196,7 @@ test.describe("DriftLens Phase D Historical Monitoring & Reliability Trends", ()
     const curContent = fs.readFileSync(CUR_STABLE_CSV, "utf-8");
 
     const uploadRes = await request.post(`${API_BASE}/api/v1/runs`, {
+      headers: await csrfHeaders(request, API_BASE),
       multipart: {
         version_id: ver2.version_id,
         reference_file: {

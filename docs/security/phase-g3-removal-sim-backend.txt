@@ -1,0 +1,37 @@
+PACKAGE libsqlite3-0
+E: Error, pkgProblemResolver::Resolve generated breaks, this may be caused by held packages.
+E: The following information from --solver 3.0 may provide additional context:
+PACKAGE libacl1
+E: Error, pkgProblemResolver::Resolve generated breaks, this may be caused by held packages.
+E: The following information from --solver 3.0 may provide additional context:
+PACKAGE libsystemd0
+E: Error, pkgProblemResolver::Resolve generated breaks, this may be caused by held packages.
+E: The following information from --solver 3.0 may provide additional context:
+PACKAGE libudev1
+E: Error, pkgProblemResolver::Resolve generated breaks, this may be caused by held packages.
+E: The following information from --solver 3.0 may provide additional context:
+PACKAGE ncurses-bin
+The following packages will be REMOVED:
+  ncurses-bin
+  ncurses-bin
+0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.
+Remv ncurses-bin [6.5+20250216-2]
+PACKAGE util-linux
+  libblkid1 liblastlog2-2 libmount1 libsmartcols1
+The following packages will be REMOVED:
+  util-linux
+  util-linux
+0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.
+Remv util-linux [2.41.5-0+deb13u1]
+PACKAGE dpkg
+The following packages will be REMOVED:
+  dpkg
+  dpkg
+0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.
+Remv dpkg [1.22.22]
+PACKAGE perl-base
+The following packages will be REMOVED:
+  perl-base
+  perl-base
+0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.
+Remv perl-base [5.40.1-6+deb13u1]

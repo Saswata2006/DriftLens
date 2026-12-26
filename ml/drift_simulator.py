@@ -570,8 +570,15 @@ def generate_all_scenarios(
             df = _apply_day4_slice_distortions(df, spec)
 
         target_path = base_dir / spec.relative_path
-        target_path.parent.mkdir(parents=True, exist_ok=True)
-        df.to_csv(target_path, index=False)
+        try:
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            df.to_csv(target_path, index=False)
+        except OSError as exc:
+            logger.error(
+                "Synthetic scenario dataset write failed",
+                extra={"context": {"scenario": spec.name, "error_type": type(exc).__name__}},
+            )
+            raise RuntimeError("Synthetic scenario dataset write failed") from None
 
         scenarios_manifest.append(
             {
@@ -590,7 +597,6 @@ def generate_all_scenarios(
             extra={
                 "context": {
                     "scenario": spec.name,
-                    "path": str(target_path),
                     "rows": len(df),
                     "seed": spec.seed,
                 }
@@ -616,6 +622,13 @@ def generate_all_scenarios(
     }
 
     manifest_path = base_dir / "scenario_manifest.json"
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    try:
+        manifest_path.parent.mkdir(parents=True, exist_ok=True)
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    except OSError as exc:
+        logger.error(
+            "Synthetic scenario manifest write failed",
+            extra={"context": {"error_type": type(exc).__name__}},
+        )
+        raise RuntimeError("Synthetic scenario manifest write failed") from None
     return manifest

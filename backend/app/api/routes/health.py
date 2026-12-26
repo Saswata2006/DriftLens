@@ -21,7 +21,6 @@ def health_check() -> HealthResponse:
 def readiness_check(request: Request) -> ReadinessResponse | JSONResponse:
     """Readiness check verifying DuckDB connectivity and run concurrency gate."""
     db = request.app.state.db
-    gate = request.app.state.gate
     try:
         ok = db.ping()
     except Exception:
@@ -30,12 +29,7 @@ def readiness_check(request: Request) -> ReadinessResponse | JSONResponse:
     if not ok:
         return JSONResponse(
             status_code=503,
-            content=error_envelope("not_ready", "Database is not ready."),
+            content=error_envelope("not_ready", "Service is not ready."),
         )
 
-    return ReadinessResponse(
-        status="ready",
-        database="ok",
-        active_runs=gate.active_runs,
-        max_concurrent_runs=gate.max_concurrent_runs,
-    )
+    return ReadinessResponse(status="ready")

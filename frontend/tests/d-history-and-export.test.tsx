@@ -265,6 +265,9 @@ describe("Phase D: Historical Comparability Safeguards, Pagination & Sanitized E
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input);
+        if (url.endsWith("/auth/session")) {
+          return new Response(JSON.stringify({ csrf_token: "unit-test-csrf" }), { status: 200 });
+        }
         if (url.includes("/api/v1/models/loan_v1/history")) {
           historyUrls.push(url);
           if (url.includes("version_id=ver_empty")) {

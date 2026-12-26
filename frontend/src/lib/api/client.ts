@@ -10,6 +10,7 @@ import {
   modelVersionResponseSchema,
   monitoringRunDetailSchema,
   monitoringRunListResponseSchema,
+  operationalMetricsSchema,
   readinessResponseSchema,
   type DemoRunRequest,
   type DemoScenariosResponse,
@@ -23,6 +24,7 @@ import {
   type ModelVersionResponse,
   type MonitoringRunDetail,
   type MonitoringRunListResponse,
+  type OperationalMetrics,
   type ReadinessResponse,
 } from "@/lib/schemas/api";
 
@@ -101,14 +103,30 @@ export async function apiFetch<T>(
   const url = `${getApiBaseUrl()}${path}`;
   let response: Response;
   try {
+    const method = (options.method ?? "GET").toUpperCase();
+    let csrfToken: string | undefined;
+    if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+      const sessionResponse = await fetch(`${getApiBaseUrl()}/auth/session`, {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!sessionResponse.ok) {
+        throw new DriftLensApiError(401, "unauthorized", "Authentication required.");
+      }
+      const session = (await sessionResponse.json()) as { csrf_token: string };
+      csrfToken = session.csrf_token;
+    }
     response = await fetch(url, {
       ...options,
+      credentials: "include",
       headers: {
         Accept: "application/json",
+        ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
         ...options.headers,
       },
     });
   } catch (err) {
+    if (err instanceof DriftLensApiError) throw err;
     if (err instanceof DOMException && err.name === "AbortError") {
       throw new DriftLensApiError(
         0,
@@ -124,6 +142,9 @@ export async function apiFetch<T>(
   }
 
   if (!response.ok) {
+    if (response.status === 401 && typeof window !== "undefined") {
+      window.location.replace("/login");
+    }
     throw await parseApiError(response);
   }
 
@@ -187,6 +208,9 @@ export const driftLensApi = {
 
   getReadiness: (signal?: AbortSignal): Promise<ReadinessResponse> =>
     apiFetch("/ready", readinessResponseSchema, { signal }),
+
+  getOperationalMetrics: (signal?: AbortSignal): Promise<OperationalMetrics> =>
+    apiFetch("/api/v1/ops/metrics", operationalMetricsSchema, { signal }),
 
   listModels: (signal?: AbortSignal): Promise<ModelListResponse> =>
     apiFetch(

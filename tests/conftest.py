@@ -2,9 +2,20 @@
 
 from __future__ import annotations
 
+import os
+import secrets
+
 import pandas as pd
 import pytest
 from backend.app.schemas.data_contract import DataContract, MonitoringMode
+from pwdlib import PasswordHash
+
+os.environ["DRIFTLENS_OWNER_USERNAME"] = "driftlens_test_owner"
+os.environ["_DRIFTLENS_TEST_PASSWORD"] = secrets.token_urlsafe(24)
+os.environ["DRIFTLENS_OWNER_PASSWORD_HASH"] = PasswordHash.recommended().hash(
+    os.environ["_DRIFTLENS_TEST_PASSWORD"]
+)
+os.environ["DRIFTLENS_COOKIE_SECURE"] = "false"
 
 
 @pytest.fixture

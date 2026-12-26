@@ -1,5 +1,6 @@
 import path from "path";
 import { expect, test } from "@playwright/test";
+import { csrfHeaders } from "./auth-utils";
 
 const SCREENSHOT_DIR = path.resolve(__dirname, "../../docs/screenshots/phase_c");
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
@@ -9,6 +10,7 @@ async function runDemoViaApi(
   scenarioName: string
 ): Promise<string> {
   const res = await request.post(`${API_BASE}/api/v1/demo/runs`, {
+    headers: await csrfHeaders(request, API_BASE),
     data: { scenario_name: scenarioName },
   });
   expect(res.status()).toBe(201);
